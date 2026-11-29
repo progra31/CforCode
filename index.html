@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CforCode</title>
     <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRi2US0LNAcSnlT_o4cPLtU3J2JDnACDZatDH3Gp__pMg&s=10">
+    <!-- Import d'une police Pixel Art pour le bouton Mode Aventure -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -40,7 +42,7 @@
             opacity: 1;
         }
 
-        /* Thèmes d'arrière-plan dynamiques améliorés */
+        /* Thèmes d'arrière-plan dynamiques */
         body.theme-xp {
             background: linear-gradient(to bottom, #3a8ee6 0%, #7db9f1 45%, #6bb83d 46%, #3a7a1c 100%);
         }
@@ -73,14 +75,22 @@
             background-size: 24px 24px;
         }
 
-        body.theme-win7 {
-            background: radial-gradient(circle at center, #6cb2e4 0%, #124479 100%);
+        /* Arrière-plan RPG Pixel (grille façon carte d'exploration rétro) */
+        body.theme-rpg {
+            background-color: #2d5a27;
+            background-image: 
+                linear-gradient(45deg, #34682d 25%, transparent 25%), 
+                linear-gradient(-45deg, #34682d 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #34682d 75%), 
+                linear-gradient(-45deg, transparent 75%, #34682d 75%);
+            background-size: 32px 32px;
+            background-position: 0 0, 0 16px, 16px -16px, -16px 0px;
         }
 
         /* Lisibilité du titre principal sur les fonds sombres */
         body.theme-wood h1,
         body.theme-matrix h1,
-        body.theme-win7 h1,
+        body.theme-rpg h1,
         body.theme-agv h1,
         body.theme-xp h1 {
             color: #ffffff;
@@ -261,22 +271,39 @@
             transform: rotate(0.5deg) scale(1.02);
         }
 
-        /* 6. Style Windows 7 (Aero Glass) */
-        .btn-win7 {
-            background: linear-gradient(to bottom, rgba(255,255,255,0.7) 0%, rgba(210,230,250,0.5) 49%, rgba(160,200,240,0.6) 50%, rgba(120,170,220,0.8) 100%), #4b89dc;
-            border: 1px solid #3c7fb1;
-            border-radius: 16px;
-            color: #000;
-            font-family: "Segoe UI", Tahoma, sans-serif;
-            font-weight: 600;
-            text-shadow: 0 1px 0 rgba(255,255,255,0.8);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(0,0,0,0.2);
+        /* 6. Style RPG Pixel (Mode Aventure) */
+        .btn-rpg {
+            background-color: #e67e22;
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.78rem;
+            letter-spacing: 0.5px;
+            border-radius: 0;
+            border: 4px solid #2c1e16;
+            box-shadow: 
+                inset -4px -4px 0px #b9580c,
+                inset 4px 4px 0px #f39c12,
+                0 4px 0px #1a110b;
+            text-shadow: 2px 2px 0px #2c1e16;
+            padding: 14px 16px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
         }
 
-        .btn-win7:hover {
-            background: linear-gradient(to bottom, rgba(255,255,255,0.9) 0%, rgba(230,245,255,0.7) 49%, rgba(180,220,255,0.8) 50%, rgba(140,190,240,0.95) 100%), #5ca2ef;
-            border-color: #1c4075;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 0 8px rgba(100,180,255,0.8);
+        .btn-rpg:hover {
+            background-color: #f39c12;
+            box-shadow: 
+                inset -4px -4px 0px #d35400,
+                inset 4px 4px 0px #f1c40f,
+                0 6px 0px #1a110b;
+            transform: translateY(-2px);
+        }
+
+        .btn-rpg:active {
+            transform: translateY(2px);
+            box-shadow: 
+                inset -2px -2px 0px #b9580c,
+                inset 2px 2px 0px #f39c12,
+                0 2px 0px #1a110b;
         }
 
         .separator {
@@ -328,7 +355,7 @@
 
         <h3>Apps</h3>
         <div class="button-container">
-            <a href="https://cforcode.cforcode.workers.dev/app-instaler/lsf-quiz/" class="btn btn-win7" data-theme="theme-win7">lsf quiz</a>
+            <a href="https://jeu.cforcode.workers.dev/" class="btn btn-rpg" data-theme="theme-rpg">▶ Mode Aventure</a>
         </div>
     </div>
 
