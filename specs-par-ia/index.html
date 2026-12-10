@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic & Spécifications de l'Appareil</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            950: '#0a0f1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Notification Toast (Remplace alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl">
+        <i id="toast-icon" data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toast-message" class="text-sm font-medium">Action effectuée</span>
+    </div>
+
+    <!-- En-tête -->
+    <header class="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-indigo-400">
+                    <i data-lucide="cpu" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white tracking-tight">Système & Spécifications</h1>
+                    <p class="text-xs text-slate-400">Diagnostic matériel et logiciel via API Web</p>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button id="btn-refresh" onclick="refreshAllSpecs()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-200 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl transition-colors cursor-pointer">
+                    <i id="refresh-icon" data-lucide="refresh-cw" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Actualiser</span>
+                </button>
+                
+                <button onclick="copySpecs('text')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-200 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl transition-colors cursor-pointer">
+                    <i data-lucide="copy" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Copier Texte</span>
+                </button>
+
+                <button onclick="copySpecs('json')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 rounded-xl shadow-lg shadow-indigo-500/20 transition-colors cursor-pointer">
+                    <i data-lucide="file-json" class="w-4 h-4"></i>
+                    <span>Copier JSON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Grille de cartes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Carte 1 : Système & Navigateur -->
+            <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700/80 transition-colors">
+                <div>
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 bg-blue-500/10 text-blue-400 rounded-lg">
+                                <i data-lucide="globe" class="w-5 h-5"></i>
+                            </div>
+                            <h2 class="text-base font-semibold text-white">Système & Navigateur</h2>
+                        </div>
+                        <span id="badge-online" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            En ligne
+                        </span>
+                    </div>
+
+                    <div class="space-y-3.5 text-sm">
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Système (OS)</span>
+                            <span id="os-name" class="font-medium text-slate-100 text-right">Détection...</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Navigateur</span>
+                            <span id="browser-name" class="font-medium text-slate-100 text-right">Détection...</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Plateforme</span>
+                            <span id="platform" class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Langue principale</span>
+                            <span id="language" class="font-medium text-slate-100">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Cookies activés</span>
+                            <span id="cookies" class="font-medium text-slate-100">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3">
+                    <span class="text-xs text-slate-500 block mb-1.5">User-Agent complet :</span>
+                    <div id="user-agent" class="font-mono text-[11px] leading-relaxed text-slate-400 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80 break-all max-h-20 overflow-y-auto">
+                        Chargement...
+                    </div>
+                </div>
+            </section>
+
+            <!-- Carte 2 : Matériel (CPU, RAM, Tactile) -->
+            <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700/80 transition-colors">
+                <div>
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="p-2 bg-purple-500/10 text-purple-400 rounded-lg">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                        <h2 class="text-base font-semibold text-white">Matériel & Architecture</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-slate-950/60 border border-slate-800/80 p-3.5 rounded-xl">
+                            <span class="text-xs text-slate-400 block mb-1">Cœurs CPU logiques</span>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="cpu-cores" class="text-2xl font-bold text-white">-</span>
+                                <span class="text-xs text-slate-500">threads</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950/60 border border-slate-800/80 p-3.5 rounded-xl">
+                            <span class="text-xs text-slate-400 block mb-1">Mémoire RAM (approx.)</span>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="device-memory" class="text-2xl font-bold text-white">-</span>
+                                <span id="device-memory-unit" class="text-xs text-slate-500">Go</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3.5 text-sm">
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Écran tactile</span>
+                            <span id="touch-support" class="font-medium text-slate-100">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Points de contact max</span>
+                            <span id="max-touch-points" class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5">
+                            <span class="text-slate-400">Architecture (UA-CH)</span>
+                            <span id="architecture" class="font-medium text-slate-100">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-t border-slate-800/60 text-xs text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>La RAM est plafonnée à 8 Go par sécurité navigateur.</span>
+                </div>
+            </section>
+
+            <!-- Carte 3 : Carte Graphique (GPU / WebGL) -->
+            <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700/80 transition-colors">
+                <div>
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="p-2 bg-rose-500/10 text-rose-400 rounded-lg">
+                            <i data-lucide="gpu" class="w-5 h-5"></i>
+                        </div>
+                        <h2 class="text-base font-semibold text-white">Processeur Graphique (GPU)</h2>
+                    </div>
+
+                    <div class="space-y-4 text-sm">
+                        <div class="bg-slate-950/60 border border-slate-800/80 p-3.5 rounded-xl">
+                            <span class="text-xs text-slate-400 block mb-1">Moteur de rendu (Renderer)</span>
+                            <p id="gpu-renderer" class="font-mono text-xs text-rose-300 break-words leading-relaxed">Détection WebGL...</p>
+                        </div>
+
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Fournisseur (Vendor)</span>
+                            <span id="gpu-vendor" class="font-medium text-slate-100 text-right max-w-[60%] truncate">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Support WebGL</span>
+                            <span id="webgl-version" class="font-medium text-slate-100">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5">
+                            <span class="text-slate-400">Accélération matérielle</span>
+                            <span id="hw-accel" class="font-medium text-emerald-400">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800/60 text-xs text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Extrait via l'extension WEBGL_debug_renderer_info.</span>
+                </div>
+            </section>
+
+            <!-- Carte 4 : Écran & Affichage -->
+            <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700/80 transition-colors">
+                <div>
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 bg-amber-500/10 text-amber-400 rounded-lg">
+                                <i data-lucide="monitor" class="w-5 h-5"></i>
+                            </div>
+                            <h2 class="text-base font-semibold text-white">Écran & Affichage</h2>
+                        </div>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 text-slate-300">Temps réel</span>
+                    </div>
+
+                    <div class="space-y-3.5 text-sm">
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Résolution d'écran</span>
+                            <span id="screen-res" class="font-mono font-medium text-white">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Fenêtre (Viewport)</span>
+                            <span id="viewport-res" class="font-mono font-medium text-amber-300">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Ratio de pixels (DPR)</span>
+                            <span id="pixel-ratio" class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-200">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Profondeur de couleur</span>
+                            <span id="color-depth" class="font-medium text-slate-100">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5">
+                            <span class="text-slate-400">Orientation</span>
+                            <span id="orientation" class="font-medium text-slate-100">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800/60 text-xs text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Redimensionnez la fenêtre pour voir le viewport changer.</span>
+                </div>
+            </section>
+
+            <!-- Carte 5 : Batterie & Alimentation -->
+            <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700/80 transition-colors">
+                <div>
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                                <i id="battery-icon" data-lucide="battery-charging" class="w-5 h-5"></i>
+                            </div>
+                            <h2 class="text-base font-semibold text-white">Batterie & Énergie</h2>
+                        </div>
+                        <span id="battery-status-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">Vérification...</span>
+                    </div>
+
+                    <div id="battery-content" class="space-y-4">
+                        <!-- Barre de progression batterie -->
+                        <div class="bg-slate-950/60 border border-slate-800/80 p-4 rounded-xl">
+                            <div class="flex justify-between items-end mb-2">
+                                <span class="text-xs text-slate-400">Niveau de charge</span>
+                                <span id="battery-level-text" class="text-2xl font-bold text-white">--%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="battery-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                                <span class="text-slate-400">État d'alimentation</span>
+                                <span id="battery-charging" class="font-medium text-slate-100">-</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1.5">
+                                <span class="text-slate-400">Temps restant estimé</span>
+                                <span id="battery-time" class="font-medium text-slate-100">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800/60 text-xs text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span id="battery-note">Via Battery Status API (navigateurs Chromium).</span>
+                </div>
+            </section>
+
+            <!-- Carte 6 : Réseau & Localisation Horaire -->
+            <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700/80 transition-colors">
+                <div>
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="p-2 bg-cyan-500/10 text-cyan-400 rounded-lg">
+                            <i data-lucide="wifi" class="w-5 h-5"></i>
+                        </div>
+                        <h2 class="text-base font-semibold text-white">Réseau & Fuseau Horaire</h2>
+                    </div>
+
+                    <div class="space-y-3.5 text-sm">
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Adresse IP Publique</span>
+                            <div class="flex items-center gap-2">
+                                <span id="public-ip" class="font-mono text-xs bg-slate-800 px-2.5 py-1 rounded text-cyan-300">Recherche...</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Type de connexion</span>
+                            <span id="net-type" class="font-medium text-slate-100">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Débit descendant est.</span>
+                            <span id="net-downlink" class="font-medium text-slate-100">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/60">
+                            <span class="text-slate-400">Latence (RTT)</span>
+                            <span id="net-rtt" class="font-medium text-slate-100">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5">
+                            <span class="text-slate-400">Fuseau horaire</span>
+                            <span id="timezone" class="font-medium text-slate-100 text-right">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800/60 text-xs text-slate-500 flex items-center justify-between">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span>Heure locale :</span>
+                    </span>
+                    <span id="local-time" class="font-mono text-slate-300">--:--:--</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+        <p>Toutes les analyses sont exécutées localement dans votre navigateur. Aucune donnée personnelle n'est conservée.</p>
+    </footer>
+
+    <!-- Logique JavaScript -->
+    <script>
+        // Objet global pour stocker toutes les données collectées (utile pour l'export JSON/Texte)
+        let collectedSpecs = {
+            dateExtraction: new Date().toISOString(),
+            systemeEtNavigateur: {},
+            materiel: {},
+            carteGraphique: {},
+            ecranEtAffichage: {},
+            batterie: {},
+            reseauEtTemps: {}
+        };
+
+        // Initialisation des icônes Lucide
+        lucide.createIcons();
+
+        // Fonction utilitaire pour afficher les notifications Toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = message;
+            if (isError) {
+                toastIcon.setAttribute('data-lucide', 'alert-circle');
+                toastIcon.className = 'w-5 h-5 text-rose-400';
+            } else {
+                toastIcon.setAttribute('data-lucide', 'check-circle-2');
+                toastIcon.className = 'w-5 h-5 text-emerald-400';
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // 1. Détection Système & Navigateur
+        function detectSystemAndBrowser() {
+            const ua = navigator.userAgent;
+            let os = "Inconnu";
+            if (ua.indexOf("Win") !== -1) os = "Windows";
+            if (ua.indexOf("Mac") !== -1) os = "macOS";
+            if (ua.indexOf("Linux") !== -1) os = "Linux";
+            if (ua.indexOf("Android") !== -1) os = "Android";
+            if (ua.indexOf("like Mac") !== -1) os = "iOS / iPadOS";
+
+            let browser = "Inconnu";
+            if (ua.indexOf("Firefox") !== -1) browser = "Mozilla Firefox";
+            else if (ua.indexOf("SamsungBrowser") !== -1) browser = "Samsung Internet";
+            else if (ua.indexOf("Opera") !== -1 || ua.indexOf("OPR") !== -1) browser = "Opera";
+            else if (ua.indexOf("Edg") !== -1) browser = "Microsoft Edge";
+            else if (ua.indexOf("Chrome") !== -1) browser = "Google Chrome";
+            else if (ua.indexOf("Safari") !== -1) browser = "Apple Safari";
+
+            const isOnline = navigator.onLine;
+            const platform = navigator.platform || "Non spécifiée";
+            const language = navigator.language || navigator.userLanguage || "Inconnue";
+            const cookiesEnabled = navigator.cookieEnabled ? "Oui" : "Non";
+
+            // Mise à jour DOM
+            document.getElementById('os-name').textContent = os;
+            document.getElementById('browser-name').textContent = browser;
+            document.getElementById('platform').textContent = platform;
+            document.getElementById('language').textContent = language.toUpperCase();
+            document.getElementById('cookies').textContent = cookiesEnabled;
+            document.getElementById('user-agent').textContent = ua;
+
+            const badgeOnline = document.getElementById('badge-online');
+            if (isOnline) {
+                badgeOnline.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                badgeOnline.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>En ligne';
+            } else {
+                badgeOnline.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                badgeOnline.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Hors ligne';
+            }
+
+            // Sauvegarde
+            collectedSpecs.systemeEtNavigateur = {
+                os,
+                navigateur: browser,
+                enLigne: isOnline,
+                plateforme: platform,
+                langue: language,
+                cookiesActives: navigator.cookieEnabled,
+                userAgent: ua
+            };
+        }
+
+        // 2. Détection Matériel
+        async function detectHardware() {
+            const cores = navigator.hardwareConcurrency || "Non disponible";
+            const memory = navigator.deviceMemory;
+            const maxTouch = navigator.maxTouchPoints || 0;
+            const hasTouch = ('ontouchstart' in window) || (maxTouch > 0);
+
+            document.getElementById('cpu-cores').textContent = cores;
+            
+            if (memory) {
+                document.getElementById('device-memory').textContent = `~${memory}`;
+                document.getElementById('device-memory-unit').style.display = 'inline';
+            } else {
+                document.getElementById('device-memory').textContent = "N/A";
+                document.getElementById('device-memory-unit').style.display = 'none';
+            }
+
+            document.getElementById('touch-support').textContent = hasTouch ? "Supporté (Oui)" : "Non détecté";
+            document.getElementById('max-touch-points').textContent = maxTouch;
+
+            // User-Agent Client Hints (API moderne optionnelle)
+            let arch = "Standard (64/32-bit)";
+            if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+                try {
+                    const hints = await navigator.userAgentData.getHighEntropyValues(["architecture", "bitness"]);
+                    if (hints.architecture) {
+                        arch = `${hints.architecture} (${hints.bitness || '64'}-bit)`;
+                    }
+                } catch (e) {
+                    // Ignorer si refusé
+                }
+            }
+            document.getElementById('architecture').textContent = arch;
+
+            collectedSpecs.materiel = {
+                coeursLogiquesCPU: cores,
+                memoireRAMApproximativeGo: memory || "Non disponible",
+                supportTactile: hasTouch,
+                pointsContactMax: maxTouch,
+                architecture: arch
+            };
+        }
+
+        // 3. Détection GPU via WebGL
+        function detectGPU() {
+            let renderer = "Non disponible";
+            let vendor = "Non disponible";
+            let webglVersion = "Non supporté";
+            let hwAccel = "Inconnue";
+
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                
+                if (gl) {
+                    webglVersion = gl instanceof WebGL2RenderingContext ? "WebGL 2.0" : "WebGL 1.0";
+                    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (debugInfo) {
+                        vendor = gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) || gl.getParameter(gl.VENDOR);
+                        renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || gl.getParameter(gl.RENDERER);
+                    } else {
+                        vendor = gl.getParameter(gl.VENDOR);
+                        renderer = gl.getParameter(gl.RENDERER);
+                    }
+
+                    // Vérification basique du rendu logiciel (SwiftShader, llvmpipe)
+                    const isSoftware = /swiftshader|llvmpipe|software/i.test(renderer);
+                    hwAccel = isSoftware ? "Désactivée (Rendu logiciel)" : "Activée (Matérielle)";
+                }
+            } catch (e) {
+                renderer = "Erreur lors de l'accès WebGL";
+            }
+
+            document.getElementById('gpu-renderer').textContent = renderer;
+            document.getElementById('gpu-vendor').textContent = vendor;
+            document.getElementById('gpu-vendor').title = vendor;
+            document.getElementById('webgl-version').textContent = webglVersion;
+            
+            const hwElem = document.getElementById('hw-accel');
+            hwElem.textContent = hwAccel;
+            hwElem.className = hwAccel.includes("Désactivée") ? "font-medium text-amber-400" : "font-medium text-emerald-400";
+
+            collectedSpecs.carteGraphique = {
+                moteurRendu: renderer,
+                fournisseur: vendor,
+                versionWebGL: webglVersion,
+                accelerationMaterielle: hwAccel
+            };
+        }
+
+        // 4. Détection Écran & Affichage
+        function detectScreen() {
+            const screenW = window.screen.width;
+            const screenH = window.screen.height;
+            const viewW = window.innerWidth;
+            const viewH = window.innerHeight;
+            const dpr = window.devicePixelRatio || 1;
+            const colorDepth = window.screen.colorDepth;
+            
+            let orientation = "Inconnue";
+            if (window.screen.orientation && window.screen.orientation.type) {
+                const type = window.screen.orientation.type;
+                orientation = type.includes("landscape") ? "Paysage (Landscape)" : "Portrait";
+            } else {
+                orientation = viewW >= viewH ? "Paysage (Landscape)" : "Portrait";
+            }
+
+            document.getElementById('screen-res').textContent = `${screenW} × ${screenH} px`;
+            document.getElementById('viewport-res').textContent = `${viewW} × ${viewH} px`;
+            document.getElementById('pixel-ratio').textContent = `${dpr.toFixed(2)}x`;
+            document.getElementById('color-depth').textContent = `${colorDepth} bits`;
+            document.getElementById('orientation').textContent = orientation;
+
+            collectedSpecs.ecranEtAffichage = {
+                resolutionEcran: `${screenW}x${screenH}`,
+                fenetreViewport: `${viewW}x${viewH}`,
+                ratioPixelsDPR: dpr,
+                profondeurCouleurBits: colorDepth,
+                orientation: orientation
+            };
+        }
+
+        // 5. Détection Batterie (Battery Status API)
+        async function detectBattery() {
+            const badge = document.getElementById('battery-status-badge');
+            const levelText = document.getElementById('battery-level-text');
+            const bar = document.getElementById('battery-bar');
+            const chargingText = document.getElementById('battery-charging');
+            const timeText = document.getElementById('battery-time');
+            const note = document.getElementById('battery-note');
+
+            if ('getBattery' in navigator) {
+                try {
+                    const battery = await navigator.getBattery();
+                    
+                    const updateBatteryUI = () => {
+                        const level = Math.round(battery.level * 100);
+                        const isCharging = battery.charging;
+
+                        levelText.textContent = `${level}%`;
+                        bar.style.width = `${level}%`;
+
+                        // Couleur dynamique de la barre
+                        if (isCharging) {
+                            bar.className = "h-full bg-emerald-400 rounded-full transition-all duration-500";
+                            badge.textContent = "En charge";
+                            badge.className = "text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                        } else if (level <= 20) {
+                            bar.className = "h-full bg-rose-500 rounded-full transition-all duration-500";
+                            badge.textContent = "Batterie faible";
+                            badge.className = "text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                        } else {
+                            bar.className = "h-full bg-indigo-500 rounded-full transition-all duration-500";
+                            badge.textContent = "Sur batterie";
+                            badge.className = "text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300";
+                        }
+
+                        chargingText.textContent = isCharging ? "Branché sur secteur" : "Débranché";
+
+                        // Calcul du temps restant
+                        let timeStr = "Calcul en cours...";
+                        if (isCharging) {
+                            if (battery.chargingTime === Infinity) timeStr = "Charge complète / Secteur";
+                            else if (battery.chargingTime > 0) timeStr = `${Math.round(battery.chargingTime / 60)} min avant 100%`;
+                            else timeStr = "Chargée à 100%";
+                        } else {
+                            if (battery.dischargingTime === Infinity) timeStr = "Non estimé";
+                            else if (battery.dischargingTime > 0) {
+                                const hrs = Math.floor(battery.dischargingTime / 3600);
+                                const mins = Math.round((battery.dischargingTime % 3600) / 60);
+                                timeStr = `~${hrs}h ${mins}m d'autonomie`;
+                            }
+                        }
+                        timeText.textContent = timeStr;
+
+                        collectedSpecs.batterie = {
+                            disponible: true,
+                            niveauPourcentage: level,
+                            enCharge: isCharging,
+                            estimationTemps: timeStr
+                        };
+                    };
+
+                    updateBatteryUI();
+
+                    // Écouteurs temps réel si pas déjà attachés
+                    if (!window.batteryListenersAttached) {
+                        battery.addEventListener('levelchange', updateBatteryUI);
+                        battery.addEventListener('chargingchange', updateBatteryUI);
+                        battery.addEventListener('chargingtimechange', updateBatteryUI);
+                        battery.addEventListener('dischargingtimechange', updateBatteryUI);
+                        window.batteryListenersAttached = true;
+                    }
+                } catch (err) {
+                    setBatteryUnavailable("Accès bloqué par la politique de sécurité.");
+                }
+            } else {
+                setBatteryUnavailable("API non supportée sur ce navigateur (ex: Safari/Firefox).");
+            }
+
+            function setBatteryUnavailable(reason) {
+                badge.textContent = "Non disponible";
+                levelText.textContent = "N/A";
+                bar.style.width = "0%";
+                chargingText.textContent = "Non détecté";
+                timeText.textContent = "-";
+                note.textContent = reason;
+                collectedSpecs.batterie = { disponible: false, raison: reason };
+            }
+        }
+
+        // 6. Détection Réseau, IP & Fuseau Horaire
+        async function detectNetworkAndTime() {
+            // Fuseau horaire
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Inconnu";
+            document.getElementById('timezone').textContent = tz;
+
+            // Network Information API
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            let netType = "Non disponible";
+            let downlink = "Non disponible";
+            let rtt = "Non disponible";
+
+            if (conn) {
+                const typesMap = {
+                    'slow-2g': '2G Lente',
+                    '2g': '2G',
+                    '3g': '3G',
+                    '4g': '4G / Wi-Fi / Fibre',
+                    'wifi': 'Wi-Fi',
+                    'ethernet': 'Ethernet'
+                };
+                netType = typesMap[conn.effectiveType] || conn.effectiveType || "Standard";
+                if (conn.type && conn.type !== 'unknown') {
+                    netType += ` (${conn.type})`;
+                }
+                downlink = conn.downlink !== undefined ? `~${conn.downlink} Mbps` : "Inconnu";
+                rtt = conn.rtt !== undefined ? `${conn.rtt} ms` : "Inconnu";
+            }
+
+            document.getElementById('net-type').textContent = netType;
+            document.getElementById('net-downlink').textContent = downlink;
+            document.getElementById('net-rtt').textContent = rtt;
+
+            // Récupération de l'IP publique via API externe légère (ipify)
+            const ipElem = document.getElementById('public-ip');
+            ipElem.textContent = "Recherche...";
+            let publicIp = "Non disponible";
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 4000);
+                const response = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
+                clearTimeout(timeoutId);
+                if (response.ok) {
+                    const data = await response.json();
+                    publicIp = data.ip;
+                    ipElem.textContent = publicIp;
+                } else {
+                    ipElem.textContent = "Indisponible";
+                }
+            } catch (error) {
+                ipElem.textContent = "Bloqué / Hors ligne";
+                publicIp = "Bloqué ou hors ligne";
+            }
+
+            collectedSpecs.reseauEtTemps = {
+                adresseIPPublique: publicIp,
+                typeConnexion: netType,
+                debitDescendantEstime: downlink,
+                latenceRTT: rtt,
+                fuseauHoraire: tz
+            };
+        }
+
+        // Horloge locale en temps réel
+        function startClock() {
+            const updateTime = () => {
+                const now = new Date();
+                document.getElementById('local-time').textContent = now.toLocaleTimeString('fr-FR');
+            };
+            updateTime();
+            setInterval(updateTime, 1000);
+        }
+
+        // Fonction globale d'actualisation
+        async function refreshAllSpecs(isInitial = false) {
+            const icon = document.getElementById('refresh-icon');
+            if (!isInitial && icon) {
+                icon.classList.add('animate-spin');
+            }
+
+            collectedSpecs.dateExtraction = new Date().toISOString();
+            detectSystemAndBrowser();
+            await detectHardware();
+            detectGPU();
+            detectScreen();
+            await detectBattery();
+            await detectNetworkAndTime();
+
+            if (!isInitial) {
+                setTimeout(() => {
+                    if (icon) icon.classList.remove('animate-spin');
+                    showToast("Spécifications actualisées avec succès !");
+                }, 400);
+            }
+        }
+
+        // Fonction de copie dans le presse-papier (compatible iFrame)
+        function copySpecs(format) {
+            let contentToCopy = "";
+
+            if (format === 'json') {
+                contentToCopy = JSON.stringify(collectedSpecs, null, 2);
+            } else {
+                const s = collectedSpecs;
+                contentToCopy = [
+                    `=== SPÉCIFICATIONS DE L'APPAREIL ===`,
+                    `Date : ${new Date().toLocaleString('fr-FR')}`,
+                    ``,
+                    `[SYSTÈME & NAVIGATEUR]`,
+                    `- Système : ${s.systemeEtNavigateur.os}`,
+                    `- Navigateur : ${s.systemeEtNavigateur.navigateur}`,
+                    `- Plateforme : ${s.systemeEtNavigateur.plateforme}`,
+                    `- Langue : ${s.systemeEtNavigateur.langue}`,
+                    `- En ligne : ${s.systemeEtNavigateur.enLigne ? 'Oui' : 'Non'}`,
+                    `- Cookies : ${s.systemeEtNavigateur.cookiesActives ? 'Activés' : 'Désactivés'}`,
+                    `- User-Agent : ${s.systemeEtNavigateur.userAgent}`,
+                    ``,
+                    `[MATÉRIEL]`,
+                    `- Cœurs CPU logiques : ${s.materiel.coeursLogiquesCPU}`,
+                    `- Mémoire RAM (approx.) : ${s.materiel.memoireRAMApproximativeGo} Go`,
+                    `- Support tactile : ${s.materiel.supportTactile ? 'Oui' : 'Non'} (${s.materiel.pointsContactMax} points)`,
+                    `- Architecture : ${s.materiel.architecture}`,
+                    ``,
+                    `[CARTE GRAPHIQUE (GPU)]`,
+                    `- Moteur de rendu : ${s.carteGraphique.moteurRendu}`,
+                    `- Fournisseur : ${s.carteGraphique.fournisseur}`,
+                    `- WebGL : ${s.carteGraphique.versionWebGL}`,
+                    `- Accélération matérielle : ${s.carteGraphique.accelerationMaterielle}`,
+                    ``,
+                    `[ÉCRAN & AFFICHAGE]`,
+                    `- Résolution écran : ${s.ecranEtAffichage.resolutionEcran}`,
+                    `- Fenêtre (Viewport) : ${s.ecranEtAffichage.fenetreViewport}`,
+                    `- Ratio pixels (DPR) : ${s.ecranEtAffichage.ratioPixelsDPR}x`,
+                    `- Profondeur couleur : ${s.ecranEtAffichage.profondeurCouleurBits} bits`,
+                    `- Orientation : ${s.ecranEtAffichage.orientation}`,
+                    ``,
+                    `[BATTERIE]`,
+                    s.batterie.disponible 
+                        ? `- Niveau : ${s.batterie.niveauPourcentage}% (${s.batterie.enCharge ? 'En charge' : 'Sur batterie'}) - ${s.batterie.estimationTemps}`
+                        : `- Statut : Non disponible (${s.batterie.raison})`,
+                    ``,
+                    `[RÉSEAU & TEMPS]`,
+                    `- IP Publique : ${s.reseauEtTemps.adresseIPPublique}`,
+                    `- Connexion : ${s.reseauEtTemps.typeConnexion}`,
+                    `- Débit descendant : ${s.reseauEtTemps.debitDescendantEstime}`,
+                    `- Latence (RTT) : ${s.reseauEtTemps.latenceRTT}`,
+                    `- Fuseau horaire : ${s.reseauEtTemps.fuseauHoraire}`
+                ].join('\n');
+            }
+
+            // Méthode fiable avec textarea temporaire et document.execCommand('copy')
+            const textArea = document.createElement("textarea");
+            textArea.value = contentToCopy;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast(format === 'json' ? "Données JSON copiées dans le presse-papier !" : "Rapport texte copié dans le presse-papier !");
+                } else {
+                    showToast("Impossible de copier automatiquement.", true);
+                }
+            } catch (err) {
+                showToast("Erreur lors de la copie.", true);
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        // Écouteurs d'événements dynamiques
+        window.addEventListener('resize', detectScreen);
+        window.addEventListener('online', detectSystemAndBrowser);
+        window.addEventListener('offline', detectSystemAndBrowser);
+        if (navigator.connection) {
+            navigator.connection.addEventListener('change', detectNetworkAndTime);
+        }
+
+        // Lancement au chargement de la page
+        window.addEventListener('DOMContentLoaded', () => {
+            startClock();
+            refreshAllSpecs(true);
+        });
+    </script>
+</body>
+</html>
