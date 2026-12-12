@@ -16,85 +16,81 @@
             min-height: 100vh;
             margin: 0;
             padding: 40px 20px;
-            background-color: #f4f4f9;
-            color: #333;
+            /* Thème Noël */
+            background:
+                radial-gradient(circle at 15% 10%, rgba(255, 215, 100, 0.22), transparent 35%),
+                radial-gradient(circle at 85% 15%, rgba(255, 80, 80, 0.18), transparent 40%),
+                linear-gradient(180deg, #0b251c 0%, #12382b 55%, #091c15 100%);
+            color: #ffffff;
             box-sizing: border-box;
-            gap: 25px;
-            transition: background 0.6s ease, color 0.5s ease;
+            gap: 20px;
             position: relative;
             overflow-x: hidden;
         }
 
-        /* Canvas Matrix en arrière-plan (caché par défaut) */
-        #matrix-canvas {
+        /* Guirlande festive discrète en haut */
+        .christmas-lights {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 10px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .light-bulb {
+            width: 10px;
+            height: 16px;
+            border-radius: 50%;
+            position: relative;
+            top: -2px;
+            animation: twinkle 1.8s infinite alternate;
+        }
+
+        .light-bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 2px 10px #ff4d4d; animation-delay: 0s; }
+        .light-bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 2px 10px #ffd166; animation-delay: 0.4s; }
+        .light-bulb:nth-child(4n+3) { background: #4ea8de; box-shadow: 0 2px 10px #4ea8de; animation-delay: 0.8s; }
+        .light-bulb:nth-child(4n+4) { background: #70e000; box-shadow: 0 2px 10px #70e000; animation-delay: 1.2s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Flocons de neige */
+        .snow-container {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: -1;
-            opacity: 0;
-            transition: opacity 0.4s ease;
             pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
         }
 
-        body.theme-matrix #matrix-canvas {
-            opacity: 1;
+        .snowflake {
+            position: absolute;
+            top: -12px;
+            color: rgba(255, 255, 255, 0.85);
+            user-select: none;
+            animation: fall linear infinite;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
         }
 
-        /* Thèmes d'arrière-plan dynamiques */
-        body.theme-xp {
-            background: linear-gradient(to bottom, #3a8ee6 0%, #7db9f1 45%, #6bb83d 46%, #3a7a1c 100%);
-        }
-
-        body.theme-wood {
-            background-color: #2b180c;
-            background-image: repeating-linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.15) 0px,
-                rgba(0, 0, 0, 0.15) 4px,
-                transparent 4px,
-                transparent 18px
-            ),
-            linear-gradient(135deg, #3b2110, #1f1108);
-        }
-
-        body.theme-matrix {
-            background-color: #000000;
-        }
-
-        body.theme-agv {
-            background: linear-gradient(135deg, #4b134f 0%, #c94b4b 100%);
-        }
-
-        body.theme-portfolio {
-            background-color: #fffef0;
-            background-image: 
-                linear-gradient(#d8e6f3 1px, transparent 1px),
-                linear-gradient(90deg, #d8e6f3 1px, transparent 1px);
-            background-size: 24px 24px;
-        }
-
-        /* Arrière-plan RPG Pixel (grille façon carte d'exploration rétro) */
-        body.theme-rpg {
-            background-color: #2d5a27;
-            background-image: 
-                linear-gradient(45deg, #34682d 25%, transparent 25%), 
-                linear-gradient(-45deg, #34682d 25%, transparent 25%), 
-                linear-gradient(45deg, transparent 75%, #34682d 75%), 
-                linear-gradient(-45deg, transparent 75%, #34682d 75%);
-            background-size: 32px 32px;
-            background-position: 0 0, 0 16px, 16px -16px, -16px 0px;
-        }
-
-        /* Lisibilité du titre principal sur les fonds sombres */
-        body.theme-wood h1,
-        body.theme-matrix h1,
-        body.theme-rpg h1,
-        body.theme-agv h1,
-        body.theme-xp h1 {
-            color: #ffffff;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0);
+            }
+            50% {
+                transform: translateY(50vh) translateX(14px);
+            }
+            100% {
+                transform: translateY(105vh) translateX(-10px);
+            }
         }
 
         .logo {
@@ -102,46 +98,48 @@
             height: auto;
             margin-bottom: 5px;
             z-index: 1;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
         }
 
         h1 {
             font-size: 1.8rem;
-            margin: 0 0 10px 0;
+            margin: 0 0 15px 0;
             text-align: center;
-            transition: color 0.3s ease;
+            z-index: 1;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Disposition des 3 cartes côte à côte */
+        .cards-row {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 24px;
+            width: 100%;
+            max-width: 1180px;
             z-index: 1;
         }
 
         .card {
-            background-color: rgba(255, 255, 255, 0.96);
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            padding: 20px 30px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            background-color: #ffffff;
+            color: #333;
+            border: 2px solid #e6d8b5;
+            border-radius: 10px;
+            padding: 22px 26px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
             text-align: center;
-            max-width: 400px;
-            width: 100%;
-            z-index: 1;
-            transition: box-shadow 0.3s ease, border-color 0.3s ease;
-        }
-
-        body.theme-matrix .card {
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.35);
-            border-color: #00ff41;
+            flex: 1 1 320px;
+            max-width: 360px;
+            box-sizing: border-box;
         }
 
         .card h2 {
             margin-top: 0;
             margin-bottom: 20px;
-            font-size: 1.4rem;
-            color: #444;
-        }
-
-        .card h3 {
-            font-size: 1.1rem;
-            color: #555;
-            margin: 15px 0 10px 0;
-            text-align: left;
+            font-size: 1.35rem;
+            color: #1b4332;
         }
 
         .button-container {
@@ -161,9 +159,10 @@
             background-color: #007bff;
             text-decoration: none;
             border-radius: 5px;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
             position: relative;
             overflow: hidden;
+            cursor: pointer;
         }
 
         .btn:hover {
@@ -266,17 +265,19 @@
             transform: rotate(-0.5deg);
         }
 
-        .btn-portfolio:hover {
-            background-color: #fff9c4;
-            transform: rotate(0.5deg) scale(1.02);
+        /* 6. Bouton Ensemble en signes comminges (style bleu/vert doux) */
+        .btn-comminges {
+            background: linear-gradient(to right, #2a9d8f, #2186eb);
+            color: #ffffff;
+            font-weight: bold;
         }
 
-        /* 6. Style RPG Pixel (Mode Aventure) */
+        /* 7. Style RPG Pixel (Mode Aventure) */
         .btn-rpg {
             background-color: #e67e22;
             color: #ffffff;
             font-family: 'Press Start 2P', monospace;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             letter-spacing: 0.5px;
             border-radius: 0;
             border: 4px solid #2c1e16;
@@ -306,126 +307,146 @@
                 0 2px 0px #1a110b;
         }
 
-        .separator {
-            border: none;
-            border-top: 1px solid #e0e0e0;
-            margin: 20px 0;
+        /* Aspect désactivé tout en gardant le style propre */
+        .btn-soon-disabled {
+            opacity: 0.55;
+            filter: grayscale(45%);
+            cursor: not-allowed;
+        }
+
+        .btn-soon-disabled:hover {
+            transform: none;
+        }
+
+        /* Notification "bientôt" */
+        #soon-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #1b263b;
+            color: #ffffff;
+            border: 2px solid #ffd166;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 20;
+        }
+
+        #soon-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
     </style>
 </head>
 <body>
 
-    <!-- Arrière-plan animé Matrix -->
-    <canvas id="matrix-canvas"></canvas>
+    <!-- Guirlande lumineuse de Noël -->
+    <div class="christmas-lights" aria-hidden="true">
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+        <span class="light-bulb"></span>
+    </div>
+
+    <!-- Flocons de neige -->
+    <div class="snow-container" id="snow-container" aria-hidden="true"></div>
 
     <img src="https://raw.githubusercontent.com/progra31/CforCode/0175baecfc2932a7bdb549834f007b05d973f68d/icones/logo%20principal.png" alt="Logo CforCode" class="logo">
 
     <h1>Bienvenue sur le site officiel de <strong>CforCode</strong></h1>
     
-    <!-- Carte Projets principale -->
-    <div class="card">
-        <h2>Projets</h2>
-        <div class="button-container">
-            <a href="https://cforcode.cforcode.workers.dev/xp-computer/" class="btn btn-xp" data-theme="theme-xp" target="_blank">
-                <img src="https://raw.githubusercontent.com/progra31/CforCode/b9cf8c15137952f12ed20a31a24230dee62666df/icones/icone%20ordi%20web.png" alt="" class="btn-icon">
-                ordinateur web
-            </a>
-            <a href="https://cforcode.cforcode.workers.dev/super-pannel" class="btn btn-wood" data-theme="theme-wood" target="_blank">
-                <img src="https://raw.githubusercontent.com/progra31/CforCode/405ac6c2ca93b54c8bbb102df28352e79bc2e100/icones/icone%20super%20pannel.png" alt="" class="btn-icon">
-                super pannel
-            </a>
-            <a href="https://cforcode.cforcode.workers.dev/code-editor/" class="btn btn-matrix" data-theme="theme-matrix" target="_blank">
-                <img src="https://raw.githubusercontent.com/progra31/CforCode/29b96fa79e3ae469d712bdf98046345462d7789c/icones/code%20editor%20icone.png" alt="" class="btn-icon">
-                CforCodeEditor
-            </a>
+    <div class="cards-row">
+        <!-- Carte 1 : Fonctionnalités -->
+        <div class="card">
+            <h2>Fonctionnalités</h2>
+            <div class="button-container">
+                <a href="https://cforcode.cforcode.workers.dev/xp-computer/" class="btn btn-xp" target="_blank">
+                    <img src="https://raw.githubusercontent.com/progra31/CforCode/b9cf8c15137952f12ed20a31a24230dee62666df/icones/icone%20ordi%20web.png" alt="" class="btn-icon">
+                    ordinateur web
+                </a>
+                <a href="https://cforcode.cforcode.workers.dev/super-pannel" class="btn btn-wood" target="_blank">
+                    <img src="https://raw.githubusercontent.com/progra31/CforCode/405ac6c2ca93b54c8bbb102df28352e79bc2e100/icones/icone%20super%20pannel.png" alt="" class="btn-icon">
+                    super pannel
+                </a>
+                <a href="https://cforcode.cforcode.workers.dev/code-editor/" class="btn btn-matrix" target="_blank">
+                    <img src="https://raw.githubusercontent.com/progra31/CforCode/29b96fa79e3ae469d712bdf98046345462d7789c/icones/code%20editor%20icone.png" alt="" class="btn-icon">
+                    CforCodeEditor
+                </a>
+            </div>
+        </div>
+
+        <!-- Carte 2 : Autres sites web -->
+        <div class="card">
+            <h2>Autres sites web</h2>
+            <div class="button-container">
+                <a href="https://agv.plaine-de-riviere.workers.dev/" class="btn btn-agv" target="_blank">AGV plaine de rivière</a>
+                <a href="https://julie.taraire.workers.dev/" class="btn btn-portfolio btn-soon-disabled" aria-disabled="true">portfolio</a>
+                <a href="https://ensemble-en-signes-comminges.workers.dev/" class="btn btn-comminges btn-soon-disabled" aria-disabled="true">ensemble en signes comminges</a>
+            </div>
+        </div>
+
+        <!-- Carte 3 : Jeux -->
+        <div class="card">
+            <h2>Jeux</h2>
+            <div class="button-container">
+                <a href="https://game.cforcode.workers.dev/" class="btn btn-rpg">▶ Mode Aventure</a>
+            </div>
         </div>
     </div>
 
-    <!-- Carte Autres projets -->
-    <div class="card">
-        <h2>Autres projets</h2>
-        
-        <h3>Sites web</h3>
-        <div class="button-container">
-            <a href="https://agv.plaine-de-riviere.workers.dev/" class="btn btn-agv" data-theme="theme-agv" target="_blank">AGV plaine de rivière</a>
-            <a href="https://julie.taraire.workers.dev/" class="btn btn-portfolio" data-theme="theme-portfolio" target="_blank">portfolio</a>
-        </div>
-
-        <hr class="separator">
-
-        <h3>Apps</h3>
-        <div class="button-container">
-            <a href="https://game.cforcode.workers.dev/" class="btn btn-rpg" data-theme="theme-rpg">▶ Mode Aventure</a>
-        </div>
-    </div>
+    <div id="soon-toast" role="status" aria-live="polite">bientôt</div>
 
     <script>
-        const buttons = document.querySelectorAll('.btn[data-theme]');
-        
-        buttons.forEach(btn => {
-            btn.addEventListener('mouseenter', () => {
-                const theme = btn.getAttribute('data-theme');
-                document.body.className = theme;
-                if (theme === 'theme-matrix') {
-                    startMatrix();
-                }
-            });
+        // Génération des flocons de neige pour le thème Noël
+        const snowContainer = document.getElementById('snow-container');
+        const snowCount = 28;
 
-            btn.addEventListener('mouseleave', () => {
-                document.body.className = '';
-                stopMatrix();
+        for (let i = 0; i < snowCount; i++) {
+            const flake = document.createElement('span');
+            flake.className = 'snowflake';
+            flake.textContent = '❄';
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.fontSize = (12 + Math.random() * 14) + 'px';
+            flake.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+            const duration = 7 + Math.random() * 8;
+            flake.style.animationDuration = duration + 's';
+            flake.style.animationDelay = (-Math.random() * duration) + 's';
+            snowContainer.appendChild(flake);
+        }
+
+        // Gestion des boutons désactivés affichant "bientôt" au clic
+        const disabledButtons = document.querySelectorAll('.btn-soon-disabled');
+        const toast = document.getElementById('soon-toast');
+        let toastTimeout = null;
+
+        disabledButtons.forEach(btn => {
+            btn.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+
+                toast.textContent = 'bientôt';
+                toast.classList.add('show');
+
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 1800);
             });
         });
-
-        const canvas = document.getElementById('matrix-canvas');
-        const ctx = canvas.getContext('2d');
-        let matrixInterval = null;
-        let drops = [];
-        const fontSize = 16;
-        const chars = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            const columns = Math.floor(canvas.width / fontSize);
-            drops = Array(columns).fill(1);
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#00ff41';
-            ctx.font = fontSize + 'px monospace';
-
-            for (let i = 0; i < drops.length; i++) {
-                const text = chars.charAt(Math.floor(Math.random() * chars.length));
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
-                drops[i]++;
-            }
-        }
-
-        function startMatrix() {
-            if (!matrixInterval) {
-                ctx.fillStyle = '#000';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                matrixInterval = setInterval(drawMatrix, 40);
-            }
-        }
-
-        function stopMatrix() {
-            if (matrixInterval) {
-                clearInterval(matrixInterval);
-                matrixInterval = null;
-            }
-        }
     </script>
 
 </body>
