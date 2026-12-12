@@ -4,10 +4,94 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CforCode</title>
-    <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRi2US0LNAcSnlT_o4cPLtU3J2JDnACDZatDH3Gp__pMg&s=10">
+    <link rel="icon" type="image/png" href="https://cforcode.cforcode.workers.dev/logo-cforcode.png">
     <!-- Import d'une police Pixel Art pour le bouton Mode Aventure -->
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-body: #f4f4f9;
+            --bg-image: none;
+            --text-body: #333333;
+            --card-bg: #ffffff;
+            --card-border: #dddddd;
+            --card-title: #222222;
+            --footer-color: #555555;
+        }
+
+        /* Thème Classique */
+        body.theme-classic {
+            --bg-body: #f4f4f9;
+            --bg-image: none;
+            --text-body: #333333;
+            --card-bg: #ffffff;
+            --card-border: #dddddd;
+            --card-title: #222222;
+            --footer-color: #555555;
+        }
+
+        /* Thème Noël */
+        body.theme-christmas {
+            --bg-body: #0b251c;
+            --bg-image:
+                radial-gradient(circle at 15% 10%, rgba(255, 215, 100, 0.22), transparent 35%),
+                radial-gradient(circle at 85% 15%, rgba(255, 80, 80, 0.18), transparent 40%),
+                linear-gradient(180deg, #0b251c 0%, #12382b 55%, #091c15 100%);
+            --text-body: #ffffff;
+            --card-bg: #ffffff;
+            --card-border: #e6d8b5;
+            --card-title: #1b4332;
+            --footer-color: #d8f3dc;
+        }
+
+        /* Thème Halloween amélioré */
+        body.theme-halloween {
+            --bg-body: #0e0716;
+            --bg-image:
+                radial-gradient(circle at 50% 14%, rgba(255, 140, 26, 0.28), rgba(255, 94, 0, 0.08) 32%, transparent 58%),
+                radial-gradient(circle at 14% 78%, rgba(123, 31, 162, 0.34), transparent 45%),
+                radial-gradient(circle at 86% 72%, rgba(230, 81, 0, 0.24), transparent 45%),
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(255, 117, 24, 0.025) 0px,
+                    rgba(255, 117, 24, 0.025) 2px,
+                    transparent 2px,
+                    transparent 18px
+                ),
+                linear-gradient(180deg, #0e0716 0%, #1e0c2e 52%, #09040e 100%);
+            --text-body: #ffe8cc;
+            --card-bg: #fff8ee;
+            --card-border: #ff7b00;
+            --card-title: #4a148c;
+            --footer-color: #ffc285;
+        }
+
+        /* Thème Printemps */
+        body.theme-spring {
+            --bg-body: #eefaf2;
+            --bg-image:
+                radial-gradient(circle at 15% 15%, rgba(255, 182, 193, 0.35), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(144, 238, 144, 0.35), transparent 42%),
+                linear-gradient(180deg, #eefaf2 0%, #dff5e8 100%);
+            --text-body: #1f3a2d;
+            --card-bg: #ffffff;
+            --card-border: #b7e4c7;
+            --card-title: #2d6a4f;
+            --footer-color: #2d6a4f;
+        }
+
+        /* Thème Été */
+        body.theme-summer {
+            --bg-body: #fff7e0;
+            --bg-image:
+                radial-gradient(circle at 50% 0%, rgba(255, 193, 7, 0.38), transparent 48%),
+                linear-gradient(180deg, #fff7e0 0%, #e0f7fa 100%);
+            --text-body: #1b365d;
+            --card-bg: #ffffff;
+            --card-border: #ffd166;
+            --card-title: #0077b6;
+            --footer-color: #1d3557;
+        }
+
         body {
             font-family: Arial, sans-serif;
             display: flex;
@@ -15,30 +99,75 @@
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 40px 20px;
-            /* Thème Noël */
-            background:
-                radial-gradient(circle at 15% 10%, rgba(255, 215, 100, 0.22), transparent 35%),
-                radial-gradient(circle at 85% 15%, rgba(255, 80, 80, 0.18), transparent 40%),
-                linear-gradient(180deg, #0b251c 0%, #12382b 55%, #091c15 100%);
-            color: #ffffff;
+            padding: 40px 20px 24px 20px;
+            background-color: var(--bg-body);
+            background-image: var(--bg-image);
+            color: var(--text-body);
             box-sizing: border-box;
             gap: 20px;
             position: relative;
             overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.35s ease;
         }
 
-        /* Guirlande festive discrète en haut */
+        /* Décorations Halloween (lune pleine & chauves-souris en vol aléatoire) */
+        .halloween-layer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .halloween-moon {
+            display: none;
+            position: fixed;
+            top: 28px;
+            right: 36px;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff6d6 0%, #ffbe55 65%, #e67e22 100%);
+            box-shadow: 0 0 28px rgba(255, 165, 35, 0.55), 0 0 65px rgba(255, 110, 0, 0.25);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body.theme-halloween .halloween-layer,
+        body.theme-halloween .halloween-moon {
+            display: block;
+        }
+
+        .spooky-bat {
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: #ff9e44;
+            user-select: none;
+            will-change: transform;
+            filter: drop-shadow(0 0 6px rgba(255, 120, 0, 0.5));
+        }
+
+        body.theme-halloween .card {
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 123, 0, 0.22);
+        }
+
+        /* Guirlande lumineuse visible uniquement en thème Noël */
         .christmas-lights {
+            display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
-            display: flex;
             justify-content: space-around;
             padding: 0 10px;
             pointer-events: none;
             z-index: 2;
+        }
+
+        body.theme-christmas .christmas-lights {
+            display: flex;
         }
 
         .light-bulb {
@@ -60,8 +189,9 @@
             100% { opacity: 1; transform: scale(1.08); }
         }
 
-        /* Flocons de neige */
+        /* Flocons de neige visibles uniquement en thème Noël */
         .snow-container {
+            display: none;
             position: fixed;
             top: 0;
             left: 0;
@@ -70,6 +200,10 @@
             pointer-events: none;
             z-index: 0;
             overflow: hidden;
+        }
+
+        body.theme-christmas .snow-container {
+            display: block;
         }
 
         .snowflake {
@@ -98,7 +232,7 @@
             height: auto;
             margin-bottom: 5px;
             z-index: 1;
-            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
         }
 
         h1 {
@@ -106,14 +240,13 @@
             margin: 0 0 15px 0;
             text-align: center;
             z-index: 1;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
         }
 
-        /* Disposition des 3 cartes côte à côte */
+        /* Ordinateur : alignement horizontal */
         .cards-row {
             display: flex;
             flex-direction: row;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             justify-content: center;
             align-items: flex-start;
             gap: 24px;
@@ -123,23 +256,45 @@
         }
 
         .card {
-            background-color: #ffffff;
-            color: #333;
-            border: 2px solid #e6d8b5;
+            background-color: var(--card-bg);
+            color: #333333;
+            border: 2px solid var(--card-border);
             border-radius: 10px;
             padding: 22px 26px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
             text-align: center;
-            flex: 1 1 320px;
+            flex: 1 1 0;
             max-width: 360px;
             box-sizing: border-box;
+        }
+
+        /* Téléphone : alignement vertical */
+        @media (max-width: 768px) {
+            .cards-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .card {
+                flex: none;
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .halloween-moon {
+                width: 58px;
+                height: 58px;
+                top: 16px;
+                right: 18px;
+            }
         }
 
         .card h2 {
             margin-top: 0;
             margin-bottom: 20px;
             font-size: 1.35rem;
-            color: #1b4332;
+            color: var(--card-title);
         }
 
         .button-container {
@@ -254,7 +409,7 @@
             font-weight: bold;
         }
 
-        /* 5. Bouton Portfolio style dessiné à la main */
+        /* 5. Bouton Portfolio artiste style dessiné à la main */
         .btn-portfolio {
             background-color: #fffdf0;
             color: #2c2c2c;
@@ -318,6 +473,153 @@
             transform: none;
         }
 
+        /* Mention explicative tout en bas de l'écran, en dehors des carrés */
+        .bottom-footer {
+            margin-top: auto;
+            padding-top: 24px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--footer-color);
+            z-index: 1;
+            max-width: 780px;
+            line-height: 1.5;
+        }
+
+        .bottom-footer p {
+            margin: 4px 0;
+        }
+
+        kbd {
+            background: rgba(128, 128, 128, 0.18);
+            border: 1px solid rgba(128, 128, 128, 0.45);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+
+        /* Modales (Thèmes : Alt+T / Raccourcis : Alt+K) */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.58);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            color: #222222;
+            border-radius: 10px;
+            padding: 22px 24px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            box-sizing: border-box;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+            color: #555555;
+            padding: 2px 6px;
+        }
+
+        .modal-close:hover {
+            color: #000000;
+        }
+
+        .theme-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            background: #f8f9fa;
+            color: #222222;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .theme-option-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .theme-trigger {
+            font-size: 0.8rem;
+            color: #57606a;
+        }
+
+        .theme-badge {
+            font-size: 0.82rem;
+            color: #57606a;
+            white-space: nowrap;
+        }
+
+        .theme-option:hover {
+            background: #e9ecef;
+        }
+
+        .theme-option.active {
+            border-color: #007bff;
+            background: #e7f1ff;
+            font-weight: bold;
+        }
+
+        .shortcut-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .shortcut-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+
         /* Notification "bientôt" */
         #soon-toast {
             position: fixed;
@@ -335,7 +637,7 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s ease, transform 0.25s ease;
-            z-index: 20;
+            z-index: 60;
         }
 
         #soon-toast.show {
@@ -344,9 +646,9 @@
         }
     </style>
 </head>
-<body>
+<body class="theme-christmas">
 
-    <!-- Guirlande lumineuse de Noël -->
+    <!-- Guirlande lumineuse visible uniquement en thème Noël -->
     <div class="christmas-lights" aria-hidden="true">
         <span class="light-bulb"></span>
         <span class="light-bulb"></span>
@@ -362,10 +664,18 @@
         <span class="light-bulb"></span>
     </div>
 
-    <!-- Flocons de neige -->
+    <!-- Flocons de neige visibles uniquement en thème Noël -->
     <div class="snow-container" id="snow-container" aria-hidden="true"></div>
 
-    <img src="https://raw.githubusercontent.com/progra31/CforCode/0175baecfc2932a7bdb549834f007b05d973f68d/icones/logo%20principal.png" alt="Logo CforCode" class="logo">
+    <!-- Lune et chauves-souris visibles uniquement en thème Halloween -->
+    <div class="halloween-moon" aria-hidden="true"></div>
+    <div class="halloween-layer" id="halloween-layer" aria-hidden="true"></div>
+
+    <img
+        src="https://raw.githubusercontent.com/progra31/CforCode/0175baecfc2932a7bdb549834f007b05d973f68d/icones/logo%20principal.png"
+        alt="Logo CforCode"
+        class="logo"
+    >
 
     <h1>Bienvenue sur le site officiel de <strong>CforCode</strong></h1>
     
@@ -394,8 +704,8 @@
             <h2>Autres sites web</h2>
             <div class="button-container">
                 <a href="https://agv.plaine-de-riviere.workers.dev/" class="btn btn-agv" target="_blank">AGV plaine de rivière</a>
-                <a href="https://julie.taraire.workers.dev/" class="btn btn-portfolio btn-soon-disabled" aria-disabled="true">portfolio</a>
-                <a href="https://ensemble-en-signes-comminges.workers.dev/" class="btn btn-comminges btn-soon-disabled" aria-disabled="true">ensemble en signes comminges</a>
+                <a href="https://julie.taraire.workers.dev/" class="btn btn-portfolio btn-soon-disabled" aria-disabled="true">portfolio artiste</a>
+                <a href="https://ensemble-en-signes.comminges.workers.dev/" class="btn btn-comminges btn-soon-disabled" aria-disabled="true">ensemble en signes comminges</a>
             </div>
         </div>
 
@@ -405,6 +715,91 @@
             <div class="button-container">
                 <a href="https://game.cforcode.workers.dev/" class="btn btn-rpg">▶ Mode Aventure</a>
             </div>
+        </div>
+    </div>
+
+    <!-- Mention explicative tout en bas de l'écran, en dehors des carrés -->
+    <footer class="bottom-footer">
+        <p>Les boutons désactivés sont des projets en cours de création.</p>
+        <p>Raccourcis clavier : <kbd>Alt</kbd> + <kbd>K</kbd> pour voir tous les raccourcis clavier</p>
+    </footer>
+
+    <!-- Menu des thèmes (Alt + T) -->
+    <div id="theme-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="theme-modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="theme-modal-title">Choisir un thème (Alt + T)</h3>
+                <button type="button" class="modal-close" data-close-modal="theme-modal" aria-label="Fermer">&times;</button>
+            </div>
+            <div class="theme-list">
+                <button type="button" class="theme-option" data-set-theme="theme-classic">
+                    <span class="theme-option-info">
+                        <span>Classique</span>
+                        <span class="theme-trigger">Déclencheur : hors périodes saisonnières ou sélection manuelle</span>
+                    </span>
+                    <span class="theme-badge">Par défaut</span>
+                </button>
+                <button type="button" class="theme-option" data-set-theme="theme-christmas">
+                    <span class="theme-option-info">
+                        <span>Noël</span>
+                        <span class="theme-trigger">Déclencheur : du 1er au 31 décembre</span>
+                    </span>
+                    <span class="theme-badge">Neige &amp; guirlandes</span>
+                </button>
+                <button type="button" class="theme-option" data-set-theme="theme-halloween">
+                    <span class="theme-option-info">
+                        <span>Halloween</span>
+                        <span class="theme-trigger">Déclencheur : du 24 au 31 octobre</span>
+                    </span>
+                    <span class="theme-badge">Lune &amp; chauves-souris</span>
+                </button>
+                <button type="button" class="theme-option" data-set-theme="theme-spring">
+                    <span class="theme-option-info">
+                        <span>Printemps</span>
+                        <span class="theme-trigger">Déclencheur : du 20 mars au 20 juin</span>
+                    </span>
+                    <span class="theme-badge">Fleurs &amp; fraîcheur</span>
+                </button>
+                <button type="button" class="theme-option" data-set-theme="theme-summer">
+                    <span class="theme-option-info">
+                        <span>Été</span>
+                        <span class="theme-trigger">Déclencheur : du 21 juin au 22 septembre</span>
+                    </span>
+                    <span class="theme-badge">Soleil &amp; azur</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu des raccourcis clavier (Alt + K) -->
+    <div id="shortcuts-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="shortcuts-modal-title">Raccourcis clavier (Alt + K)</h3>
+                <button type="button" class="modal-close" data-close-modal="shortcuts-modal" aria-label="Fermer">&times;</button>
+            </div>
+            <ul class="shortcut-list">
+                <li class="shortcut-item">
+                    <span>Ouvrir / fermer le menu des thèmes</span>
+                    <span><kbd>Alt</kbd> + <kbd>T</kbd></span>
+                </li>
+                <li class="shortcut-item">
+                    <span>Recharger la page</span>
+                    <span><kbd>Alt</kbd> + <kbd>R</kbd></span>
+                </li>
+                <li class="shortcut-item">
+                    <span>Ouvrir le dépôt GitHub CforCode</span>
+                    <span><kbd>Alt</kbd> + <kbd>G</kbd></span>
+                </li>
+                <li class="shortcut-item">
+                    <span>Ouvrir / fermer la liste des raccourcis</span>
+                    <span><kbd>Alt</kbd> + <kbd>K</kbd></span>
+                </li>
+                <li class="shortcut-item">
+                    <span>Fermer le menu actif</span>
+                    <span><kbd>Échap</kbd></span>
+                </li>
+            </ul>
         </div>
     </div>
 
@@ -428,6 +823,109 @@
             snowContainer.appendChild(flake);
         }
 
+        // Chauves-souris en vol aléatoire (moins nombreuses à l'écran)
+        const halloweenLayer = document.getElementById('halloween-layer');
+        const batCount = 6;
+        const bats = [];
+        let batAnimationFrame = null;
+        let lastBatTime = null;
+
+        function createBat() {
+            const el = document.createElement('span');
+            el.className = 'spooky-bat';
+            el.textContent = '🦇';
+            const size = 16 + Math.random() * 10;
+            el.style.fontSize = size + 'px';
+            el.style.opacity = (0.65 + Math.random() * 0.3).toFixed(2);
+            halloweenLayer.appendChild(el);
+
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 55 + Math.random() * 55; // px par seconde
+
+            return {
+                el,
+                x: Math.random() * Math.max(window.innerWidth - 40, 100),
+                y: Math.random() * Math.max(window.innerHeight - 40, 100),
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                turnTimer: 0.6 + Math.random() * 1.4,
+                wobblePhase: Math.random() * Math.PI * 2
+            };
+        }
+
+        for (let i = 0; i < batCount; i++) {
+            bats.push(createBat());
+        }
+
+        function updateBats(timestamp) {
+            if (!document.body.classList.contains('theme-halloween')) {
+                batAnimationFrame = null;
+                lastBatTime = null;
+                return;
+            }
+
+            if (lastBatTime === null) {
+                lastBatTime = timestamp;
+            }
+            const dt = Math.min((timestamp - lastBatTime) / 1000, 0.05);
+            lastBatTime = timestamp;
+
+            const maxX = Math.max(window.innerWidth - 32, 0);
+            const maxY = Math.max(window.innerHeight - 32, 0);
+
+            for (const bat of bats) {
+                bat.turnTimer -= dt;
+                bat.wobblePhase += dt * 7;
+
+                if (bat.turnTimer <= 0) {
+                    const currentSpeed = Math.hypot(bat.vx, bat.vy) || 75;
+                    const newAngle = Math.random() * Math.PI * 2;
+                    const newSpeed = 50 + Math.random() * 65;
+                    bat.vx = Math.cos(newAngle) * newSpeed * 0.7 + (bat.vx / currentSpeed) * newSpeed * 0.3;
+                    bat.vy = Math.sin(newAngle) * newSpeed * 0.7 + (bat.vy / currentSpeed) * newSpeed * 0.3;
+                    bat.turnTimer = 0.7 + Math.random() * 1.6;
+                }
+
+                bat.x += bat.vx * dt;
+                bat.y += bat.vy * dt;
+
+                if (bat.x < 0) {
+                    bat.x = 0;
+                    bat.vx = Math.abs(bat.vx);
+                } else if (bat.x > maxX) {
+                    bat.x = maxX;
+                    bat.vx = -Math.abs(bat.vx);
+                }
+
+                if (bat.y < 0) {
+                    bat.y = 0;
+                    bat.vy = Math.abs(bat.vy);
+                } else if (bat.y > maxY) {
+                    bat.y = maxY;
+                    bat.vy = -Math.abs(bat.vy);
+                }
+
+                const tilt = Math.sin(bat.wobblePhase) * 14;
+                const flipX = bat.vx < 0 ? -1 : 1;
+                bat.el.style.transform = `translate3d(${bat.x.toFixed(1)}px, ${bat.y.toFixed(1)}px, 0) scaleX(${flipX}) rotate(${tilt.toFixed(1)}deg)`;
+            }
+
+            batAnimationFrame = requestAnimationFrame(updateBats);
+        }
+
+        function syncBatAnimation() {
+            if (document.body.classList.contains('theme-halloween')) {
+                if (!batAnimationFrame) {
+                    lastBatTime = null;
+                    batAnimationFrame = requestAnimationFrame(updateBats);
+                }
+            } else if (batAnimationFrame) {
+                cancelAnimationFrame(batAnimationFrame);
+                batAnimationFrame = null;
+                lastBatTime = null;
+            }
+        }
+
         // Gestion des boutons désactivés affichant "bientôt" au clic
         const disabledButtons = document.querySelectorAll('.btn-soon-disabled');
         const toast = document.getElementById('soon-toast');
@@ -446,6 +944,106 @@
                     toast.classList.remove('show');
                 }, 1800);
             });
+        });
+
+        // Déclencheur automatique selon la date calendaire
+        function getAutoThemeForDate(date = new Date()) {
+            const month = date.getMonth() + 1; // 1 à 12
+            const day = date.getDate();
+
+            if (month === 12) {
+                return 'theme-christmas';
+            }
+            if (month === 10 && day >= 24 && day <= 31) {
+                return 'theme-halloween';
+            }
+            if ((month === 3 && day >= 20) || month === 4 || month === 5 || (month === 6 && day <= 20)) {
+                return 'theme-spring';
+            }
+            if ((month === 6 && day >= 21) || month === 7 || month === 8 || (month === 9 && day <= 22)) {
+                return 'theme-summer';
+            }
+            return 'theme-classic';
+        }
+
+        // Gestion des thèmes (Alt + T), rechargement (Alt + R), GitHub (Alt + G) et raccourcis (Alt + K)
+        const themeModal = document.getElementById('theme-modal');
+        const shortcutsModal = document.getElementById('shortcuts-modal');
+        const themeOptions = document.querySelectorAll('.theme-option');
+        const allThemes = ['theme-classic', 'theme-christmas', 'theme-halloween', 'theme-spring', 'theme-summer'];
+
+        function updateActiveThemeButton(themeName) {
+            themeOptions.forEach(option => {
+                option.classList.toggle('active', option.getAttribute('data-set-theme') === themeName);
+            });
+        }
+
+        function setTheme(themeName) {
+            if (!allThemes.includes(themeName)) return;
+            document.body.classList.remove(...allThemes);
+            document.body.classList.add(themeName);
+            updateActiveThemeButton(themeName);
+            syncBatAnimation();
+        }
+
+        function toggleModal(targetModal) {
+            const willOpen = !targetModal.classList.contains('open');
+            themeModal.classList.remove('open');
+            shortcutsModal.classList.remove('open');
+            if (willOpen) {
+                targetModal.classList.add('open');
+            }
+        }
+
+        function closeAllModals() {
+            themeModal.classList.remove('open');
+            shortcutsModal.classList.remove('open');
+        }
+
+        // Application du déclencheur automatique au chargement
+        setTheme(getAutoThemeForDate());
+
+        themeOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                setTheme(option.getAttribute('data-set-theme'));
+            });
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-close-modal');
+                const modal = document.getElementById(id);
+                if (modal) modal.classList.remove('open');
+            });
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+            backdrop.addEventListener('click', (e) => {
+                if (e.target === backdrop) {
+                    backdrop.classList.remove('open');
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.altKey && !event.ctrlKey && !event.metaKey) {
+                const key = event.key.toLowerCase();
+                if (key === 't') {
+                    event.preventDefault();
+                    toggleModal(themeModal);
+                } else if (key === 'k') {
+                    event.preventDefault();
+                    toggleModal(shortcutsModal);
+                } else if (key === 'r') {
+                    event.preventDefault();
+                    window.location.reload();
+                } else if (key === 'g') {
+                    event.preventDefault();
+                    window.open('https://github.com/progra31/CforCode', '_blank', 'noopener,noreferrer');
+                }
+            } else if (event.key === 'Escape') {
+                closeAllModals();
+            }
         });
     </script>
 
