@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CforCodeUtility</title>
+  <!-- Tailwind CSS pour une mise en page fluide et responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Polices Inter et JetBrains Mono pour la lisibilité et les champs techniques -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Thème sombre #07090f avec surfaces #0e1320 et lueurs néon subtiles */
+    :root {
+      --bg-base: #07090f;
+      --bg-surface: #0e1320;
+      --neon-cyan: #00f0ff;
+      --neon-violet: #a855f7;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: #f1f5f9;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tool-launcher-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 240, 255, 0.55);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.12), 0 0 24px rgba(168, 85, 247, 0.08);
+    }
+
+    .tool-launcher-card.dev-card:hover {
+      border-color: rgba(168, 85, 247, 0.65);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.14), 0 0 24px rgba(0, 240, 255, 0.06);
+    }
+
+    .workspace-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.05), 0 0 32px rgba(168, 85, 247, 0.04);
+    }
+
+    .btn-cyan {
+      background-color: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      color: #cffafe;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.12);
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-cyan:hover {
+      background-color: rgba(0, 240, 255, 0.22);
+      border-color: #00f0ff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.26);
+    }
+
+    .btn-violet {
+      background-color: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      color: #f3e8ff;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.12);
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-violet:hover {
+      background-color: rgba(168, 85, 247, 0.26);
+      border-color: #a855f7;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.28);
+    }
+
+    .btn-ghost {
+      background-color: #07090f;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+      transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(0, 240, 255, 0.45);
+      color: #ffffff;
+      background-color: rgba(14, 19, 32, 0.9);
+    }
+
+    .field-dark {
+      background-color: #07090f;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field-dark:focus {
+      outline: none;
+      border-color: #00f0ff;
+      box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.18);
+    }
+
+    .quick-pill {
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background-color: #0e1320;
+      color: #94a3b8;
+      transition: all 0.16s ease;
+    }
+
+    .quick-pill:hover {
+      color: #f8fafc;
+      border-color: rgba(0, 240, 255, 0.45);
+    }
+
+    .quick-pill.active-cyan {
+      color: #00f0ff;
+      border-color: rgba(0, 240, 255, 0.75);
+      background-color: rgba(0, 240, 255, 0.1);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+    }
+
+    .quick-pill.active-violet {
+      color: #d8b4fe;
+      border-color: rgba(168, 85, 247, 0.8);
+      background-color: rgba(168, 85, 247, 0.14);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.18);
+    }
+  </style>
+</head>
+<body class="dark min-h-screen antialiased selection:bg-cyan-400/25 selection:text-cyan-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- En-tête principal avec titre et barre d'accès rapide -->
+    <header class="mb-6 pb-5 border-b border-slate-800/90">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <button
+            id="brandHomeBtn"
+            type="button"
+            class="text-left group cursor-pointer focus:outline-none"
+          >
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+              <span>CforCodeUtility</span>
+              <span class="inline-block w-2 h-2 rounded-full bg-[#00f0ff] shadow-[0_0_8px_#00f0ff]"></span>
+            </h1>
+          </button>
+          <p class="text-sm text-slate-400 mt-1">
+            Utilitaires simples et outils de développement rapides, accessibles en un clic.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            id="headerHomeBtn"
+            type="button"
+            class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer"
+          >
+            Accueil
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre d'accès rapide horizontale -->
+      <nav aria-label="Accès rapide aux outils" class="mt-4 flex items-center gap-2 overflow-x-auto pb-1">
+        <button data-nav="home" type="button" class="quick-pill active-cyan shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          Tous les outils
+        </button>
+        <button data-nav="notes" type="button" class="quick-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          Bloc-notes
+        </button>
+        <button data-nav="calc" type="button" class="quick-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          Calculatrice
+        </button>
+        <button data-nav="password" type="button" class="quick-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          Mot de passe
+        </button>
+        <button data-nav="units" type="button" class="quick-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          Unités
+        </button>
+        <button data-nav="json" type="button" class="quick-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          JSON
+        </button>
+        <button data-nav="codec" type="button" class="quick-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          Base64 / URL
+        </button>
+        <button data-nav="uuid" type="button" class="quick-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          UUID &amp; Timestamp
+        </button>
+        <button data-nav="color" type="button" class="quick-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">
+          Couleurs
+        </button>
+      </nav>
+    </header>
+
+    <!-- Bandeau discret de confirmation / message -->
+    <div
+      id="toastBanner"
+      role="status"
+      aria-live="polite"
+      class="hidden mb-6 px-4 py-3 rounded-xl bg-[#0e1320] border border-[#00f0ff]/60 text-cyan-100 text-sm flex items-center justify-between shadow-[0_0_16px_rgba(0,240,255,0.12)]"
+    >
+      <span id="toastMessage">Action effectuée.</span>
+      <button
+        id="closeToastBtn"
+        type="button"
+        aria-label="Fermer le message"
+        class="ml-4 text-slate-400 hover:text-white px-2 py-0.5 rounded-lg cursor-pointer"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ÉCRAN D'ACCUEIL : GRILLE PAR CATÉGORIES                               -->
+    <!-- ===================================================================== -->
+    <section id="homeView" aria-label="Accueil des outils" class="space-y-8">
+
+      <!-- Catégorie 1 : Utilitaires simples -->
+      <div>
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#00f0ff] shadow-[0_0_8px_#00f0ff]"></span>
+          <h2 class="text-base sm:text-lg font-semibold text-white tracking-tight">
+            Utilitaires simples
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button data-open="notes" type="button" class="surface-card tool-launcher-card rounded-2xl p-5 text-left flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-[#00f0ff] mb-2">01 / Texte</div>
+              <h3 class="text-base font-semibold text-white group-hover:text-[#00f0ff] transition">Bloc-notes rapide</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Sauvegarde locale automatique, compteur de mots et caractères.
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-medium text-slate-300 group-hover:text-[#00f0ff] transition">
+              Ouvrir →
+            </div>
+          </button>
+
+          <button data-open="calc" type="button" class="surface-card tool-launcher-card rounded-2xl p-5 text-left flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-[#00f0ff] mb-2">02 / Maths</div>
+              <h3 class="text-base font-semibold text-white group-hover:text-[#00f0ff] transition">Calculatrice simple</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Opérations de base, pourcentages et saisie directe au clavier.
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-medium text-slate-300 group-hover:text-[#00f0ff] transition">
+              Ouvrir →
+            </div>
+          </button>
+
+          <button data-open="password" type="button" class="surface-card tool-launcher-card rounded-2xl p-5 text-left flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-[#00f0ff] mb-2">03 / Sécurité</div>
+              <h3 class="text-base font-semibold text-white group-hover:text-[#00f0ff] transition">Générateur de mot de passe</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Longueur réglable, choix des caractères et copie en un clic.
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-medium text-slate-300 group-hover:text-[#00f0ff] transition">
+              Ouvrir →
+            </div>
+          </button>
+
+          <button data-open="units" type="button" class="surface-card tool-launcher-card rounded-2xl p-5 text-left flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-[#00f0ff] mb-2">04 / Mesures</div>
+              <h3 class="text-base font-semibold text-white group-hover:text-[#00f0ff] transition">Convertisseur d'unités</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Longueurs (cm, m, km, pouce) et poids (g, kg, lb).
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-medium text-slate-300 group-hover:text-[#00f0ff] transition">
+              Ouvrir →
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Catégorie 2 : Outils Dev -->
+      <div>
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#a855f7] shadow-[0_0_8px_#a855f7]"></span>
+          <h2 class="text-base sm:text-lg font-semibold text-white tracking-tight">
+            Outils Dev
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button data-open="json" type="button" class="surface-card tool-launcher-card dev-card rounded-2xl p-5 text-left flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-[#c084fc] mb-2">05 / Données</div>
+              <h3 class="text-base font-semibold text-white group-hover:text-[#d8b4fe] transition">Formateur / Validateur JSON</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Formate, minifiait et vérifie la syntaxe JSON avec message d'erreur clair.
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-medium text-slate-300 group-hover:text-[#d8b4fe] transition">
+              Ouvrir →
+            </div>
+          </button>
+
+          <button data-open="codec" type="button" class="surface-card tool-launcher-card dev-card rounded-2xl p-5 text-left flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-[#c084fc] mb-2">06 / Encodage</div>
+              <h3 class="text-base font-semibold text-white group-hover:text-[#d8b4fe] transition">Base64 &amp; URL</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Encode et décode instantanément vos chaînes en Base64 ou URL.
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-medium text-slate-300 group-hover:text-[#d8b4fe] transition">
+              Ouvrir →
+            </div>
+          </button>
+
+          <button data-open="uuid" type="button" class="surface-card tool-launcher-card dev-card rounded-2xl p-5 text-left flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-[#c084fc] mb-2">07 / Identifiants &amp; Temps</div>
+              <h3 class="text-base font-semibold text-white group-hover:text-[#d8b4fe] transition">UUID v4 &amp; Timestamp</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Génère des UUID v4 et convertit horodatage Unix ↔ date lisible.
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-medium text-slate-300 group-hover:text-[#d8b4fe] transition">
+              Ouvrir →
+            </div>
+          </button>
+
+          <button data-open="color" type="button" class="surface-card tool-launcher-card dev-card rounded-2xl p-5 text-left flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-[#c084fc] mb-2">08 / Interface</div>
+              <h3 class="text-base font-semibold text-white group-hover:text-[#d8b4fe] transition">Sélecteur de couleurs</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Aperçu visuel et conversion instantanée entre HEX, RGB et HSL.
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-medium text-slate-300 group-hover:text-[#d8b4fe] transition">
+              Ouvrir →
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VUE D'OUTIL DÉDIÉE                                                  -->
+    <!-- ===================================================================== -->
+    <section id="toolWorkspace" class="hidden" aria-live="polite">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <button
+          id="backToHomeBtn"
+          type="button"
+          class="btn-ghost inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium cursor-pointer"
+        >
+          <span>← Retour à l'accueil</span>
+        </button>
+        <span id="workspaceCategoryBadge" class="text-xs font-mono px-3 py-1 rounded-full bg-[#0e1320] border border-[#00f0ff]/30 text-[#00f0ff]">
+          Utilitaire simple
+        </span>
+      </div>
+
+      <div class="workspace-panel rounded-2xl p-5 sm:p-7">
+
+        <!-- 1. BLOC-NOTES RAPIDE -->
+        <div id="view-notes" class="tool-view hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-white">Bloc-notes rapide</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Sauvegardé automatiquement dans votre navigateur.</p>
+            </div>
+            <span id="notesSaveStatus" class="text-xs font-mono text-[#00f0ff]">Sauvegardé</span>
+          </div>
+
+          <textarea
+            id="notesTextarea"
+            rows="9"
+            placeholder="Écrivez vos notes ici..."
+            class="field-dark w-full rounded-xl p-4 text-sm sm:text-base leading-relaxed resize-y"
+          ></textarea>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-[#07090f] border border-slate-800 p-3 text-center">
+              <div id="notesWordsCount" class="text-lg font-bold font-mono text-[#00f0ff]">0</div>
+              <div class="text-xs text-slate-400">Mots</div>
+            </div>
+            <div class="rounded-xl bg-[#07090f] border border-slate-800 p-3 text-center">
+              <div id="notesCharsCount" class="text-lg font-bold font-mono text-[#c084fc]">0</div>
+              <div class="text-xs text-slate-400">Caractères</div>
+            </div>
+            <button id="notesCopyBtn" type="button" class="btn-cyan rounded-xl px-4 py-2.5 text-sm font-medium cursor-pointer">
+              Copier
+            </button>
+            <button id="notesClearBtn" type="button" class="btn-ghost rounded-xl px-4 py-2.5 text-sm font-medium cursor-pointer">
+              Effacer
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. CALCULATRICE SIMPLE -->
+        <div id="view-calc" class="tool-view hidden max-w-md mx-auto space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Calculatrice simple</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Touches clavier supportées (0-9, +, -, *, /, %, Entrée, Échap).</p>
+          </div>
+
+          <div class="rounded-xl bg-[#07090f] border border-[#00f0ff]/35 p-4 text-right">
+            <div id="calcExpression" class="text-xs font-mono text-slate-400 min-h-[1.25rem] break-all"></div>
+            <div id="calcDisplay" class="text-3xl font-bold font-mono text-white mt-1 break-all">0</div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2.5 font-mono text-base">
+            <button data-calc="clear" type="button" class="btn-ghost py-3.5 rounded-xl font-semibold cursor-pointer">C</button>
+            <button data-calc="back" type="button" class="btn-ghost py-3.5 rounded-xl font-semibold cursor-pointer">⌫</button>
+            <button data-calc="%" type="button" class="btn-violet py-3.5 rounded-xl font-semibold cursor-pointer">%</button>
+            <button data-calc="/" type="button" class="btn-cyan py-3.5 rounded-xl font-semibold cursor-pointer">÷</button>
+
+            <button data-calc="7" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">7</button>
+            <button data-calc="8" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">8</button>
+            <button data-calc="9" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">9</button>
+            <button data-calc="*" type="button" class="btn-cyan py-3.5 rounded-xl font-semibold cursor-pointer">×</button>
+
+            <button data-calc="4" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">4</button>
+            <button data-calc="5" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">5</button>
+            <button data-calc="6" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">6</button>
+            <button data-calc="-" type="button" class="btn-cyan py-3.5 rounded-xl font-semibold cursor-pointer">−</button>
+
+            <button data-calc="1" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">1</button>
+            <button data-calc="2" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">2</button>
+            <button data-calc="3" type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">3</button>
+            <button data-calc="+" type="button" class="btn-cyan py-3.5 rounded-xl font-semibold cursor-pointer">+</button>
+
+            <button data-calc="0" type="button" class="col-span-2 field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">0</button>
+            <button data-calc="." type="button" class="field-dark py-3.5 rounded-xl font-medium hover:border-[#00f0ff]/50 cursor-pointer">.</button>
+            <button data-calc="=" type="button" class="btn-violet py-3.5 rounded-xl font-bold cursor-pointer">=</button>
+          </div>
+        </div>
+
+        <!-- 3. GÉNÉRATEUR DE MOT DE PASSE -->
+        <div id="view-password" class="tool-view hidden max-w-xl mx-auto space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-white">Générateur de mot de passe</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Personnalisez la longueur et les jeux de caractères.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="passwordResult"
+              type="text"
+              readonly
+              aria-label="Mot de passe généré"
+              class="field-dark flex-1 rounded-xl px-4 py-3 font-mono text-sm sm:text-base text-[#00f0ff]"
+            />
+            <button id="passwordCopyBtn" type="button" class="btn-cyan px-4 py-3 rounded-xl text-sm font-medium cursor-pointer">
+              Copier
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-sm mb-2">
+              <label for="passwordLengthRange" class="text-slate-300 font-medium">Longueur</label>
+              <span id="passwordLengthDisplay" class="font-mono font-semibold text-[#c084fc]">16</span>
+            </div>
+            <input
+              id="passwordLengthRange"
+              type="range"
+              min="6"
+              max="64"
+              value="16"
+              class="w-full accent-[#00f0ff] cursor-pointer"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#07090f] border border-slate-800 cursor-pointer select-none">
+              <input id="pwUpper" type="checkbox" checked class="w-4 h-4 accent-[#00f0ff] cursor-pointer" />
+              <span>Majuscules (A–Z)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#07090f] border border-slate-800 cursor-pointer select-none">
+              <input id="pwLower" type="checkbox" checked class="w-4 h-4 accent-[#00f0ff] cursor-pointer" />
+              <span>Minuscules (a–z)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#07090f] border border-slate-800 cursor-pointer select-none">
+              <input id="pwNumbers" type="checkbox" checked class="w-4 h-4 accent-[#a855f7] cursor-pointer" />
+              <span>Chiffres (0–9)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#07090f] border border-slate-800 cursor-pointer select-none">
+              <input id="pwSymbols" type="checkbox" checked class="w-4 h-4 accent-[#a855f7] cursor-pointer" />
+              <span>Symboles (!@#$...)</span>
+            </label>
+          </div>
+
+          <button id="passwordGenerateBtn" type="button" class="btn-violet w-full py-3 rounded-xl text-sm font-medium cursor-pointer">
+            Générer un nouveau mot de passe
+          </button>
+        </div>
+
+        <!-- 4. CONVERTISSEUR D'UNITÉS SIMPLE -->
+        <div id="view-units" class="tool-view hidden max-w-xl mx-auto space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-white">Convertisseur d'unités simple</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Longueur (cm, m, km, pouce) et poids (g, kg, lb).</p>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="unitCatLengthBtn" type="button" class="btn-cyan flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+              Longueur
+            </button>
+            <button id="unitCatWeightBtn" type="button" class="btn-ghost flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+              Poids
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label for="unitFromSelect" class="block text-xs font-medium text-slate-400">Unité source</label>
+              <select id="unitFromSelect" class="field-dark w-full rounded-xl px-3.5 py-2.5 text-sm cursor-pointer"></select>
+              <input id="unitFromValue" type="number" step="any" value="100" class="field-dark w-full rounded-xl px-3.5 py-2.5 font-mono text-base font-semibold" />
+            </div>
+
+            <div class="space-y-2">
+              <label for="unitToSelect" class="block text-xs font-medium text-slate-400">Unité cible</label>
+              <select id="unitToSelect" class="field-dark w-full rounded-xl px-3.5 py-2.5 text-sm cursor-pointer"></select>
+              <input id="unitToValue" type="text" readonly class="field-dark w-full rounded-xl px-3.5 py-2.5 font-mono text-base font-bold text-[#00f0ff]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. FORMATEUR / VALIDATEUR JSON -->
+        <div id="view-json" class="tool-view hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-white">Formateur / Validateur JSON</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Indentez, minifiez et vérifiez la validité de votre JSON.</p>
+            </div>
+            <span id="jsonStatusBadge" class="text-xs font-mono px-3 py-1 rounded-full bg-[#07090f] border border-slate-700 text-slate-300">
+              En attente
+            </span>
+          </div>
+
+          <textarea
+            id="jsonInput"
+            rows="9"
+            spellcheck="false"
+            placeholder='{"nom": "CforCodeUtility", "version": 1, "actif": true}'
+            class="field-dark w-full rounded-xl p-4 font-mono text-xs sm:text-sm leading-relaxed resize-y"
+          ></textarea>
+
+          <div id="jsonErrorBox" class="hidden rounded-xl bg-rose-950/40 border border-rose-500/50 px-4 py-3 font-mono text-xs text-rose-200 break-words"></div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button id="jsonFormatBtn" type="button" class="btn-cyan px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+              Formater (2 espaces)
+            </button>
+            <button id="jsonMinifyBtn" type="button" class="btn-violet px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+              Minifier
+            </button>
+            <button id="jsonValidateBtn" type="button" class="btn-ghost px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+              Valider
+            </button>
+            <button id="jsonCopyBtn" type="button" class="btn-ghost px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+              Copier
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. ENCODEUR / DÉCODEUR BASE64 & URL -->
+        <div id="view-codec" class="tool-view hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Encodeur / Décodeur Base64 &amp; URL</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Conversion instantanée UTF-8 pour Base64 et pourcentages URL.</p>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="codecModeBase64Btn" type="button" class="btn-cyan px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+                Base64
+              </button>
+              <button id="codecModeUrlBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+                URL
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label id="codecSourceLabel" for="codecSource" class="text-xs font-medium text-slate-400">Texte clair</label>
+                <button id="codecClearBtn" type="button" class="text-xs text-slate-400 hover:text-white cursor-pointer">Effacer</button>
+              </div>
+              <textarea
+                id="codecSource"
+                rows="7"
+                spellcheck="false"
+                placeholder="Saisissez le texte à encoder..."
+                class="field-dark w-full rounded-xl p-3.5 font-mono text-xs sm:text-sm resize-y"
+              ></textarea>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label id="codecTargetLabel" for="codecTarget" class="text-xs font-medium text-slate-400">Résultat Base64</label>
+                <button id="codecCopyBtn" type="button" class="text-xs text-[#00f0ff] hover:underline cursor-pointer">Copier</button>
+              </div>
+              <textarea
+                id="codecTarget"
+                rows="7"
+                spellcheck="false"
+                placeholder="Le résultat apparaît ici..."
+                class="field-dark w-full rounded-xl p-3.5 font-mono text-xs sm:text-sm text-[#00f0ff] resize-y"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button id="codecEncodeBtn" type="button" class="btn-cyan px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+              Encoder →
+            </button>
+            <button id="codecDecodeBtn" type="button" class="btn-violet px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+              ← Décoder
+            </button>
+          </div>
+          <p id="codecErrorMsg" class="hidden text-xs font-mono text-rose-300"></p>
+        </div>
+
+        <!-- 7. GÉNÉRATEUR D'UUID V4 & TIMESTAMP -->
+        <div id="view-uuid" class="tool-view hidden space-y-6">
+          <div>
+            <h2 class="text-xl font-bold text-white">Générateur d'UUID v4 &amp; Timestamp</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Identifiants aléatoires v4 et conversions horodatage Unix.</p>
+          </div>
+
+          <!-- Bloc UUID v4 -->
+          <div class="rounded-xl bg-[#07090f] border border-slate-800 p-4 space-y-3">
+            <div class="text-xs font-mono uppercase tracking-wider text-[#c084fc]">UUID v4</div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="uuidOutput"
+                type="text"
+                readonly
+                class="field-dark flex-1 rounded-xl px-3.5 py-2.5 font-mono text-sm text-[#c084fc]"
+              />
+              <button id="uuidGenerateBtn" type="button" class="btn-violet px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+                Nouvel UUID
+              </button>
+              <button id="uuidCopyBtn" type="button" class="btn-cyan px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer">
+                Copier
+              </button>
+            </div>
+          </div>
+
+          <!-- Bloc Timestamp Unix <-> Date -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-[#07090f] border border-slate-800 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="timestampInput" class="text-xs font-mono uppercase tracking-wider text-[#00f0ff]">
+                  Timestamp Unix (secondes)
+                </label>
+                <button id="timestampNowBtn" type="button" class="text-xs text-[#00f0ff] hover:underline cursor-pointer">
+                  Maintenant
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <input
+                  id="timestampInput"
+                  type="number"
+                  step="1"
+                  class="field-dark flex-1 rounded-xl px-3.5 py-2 font-mono text-sm"
+                />
+                <button id="timestampToDateBtn" type="button" class="btn-cyan px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">
+                  Vers date
+                </button>
+              </div>
+              <div id="timestampDateResult" class="font-mono text-xs text-slate-300 pt-1 break-all"></div>
+            </div>
+
+            <div class="rounded-xl bg-[#07090f] border border-slate-800 p-4 space-y-3">
+              <label for="dateInput" class="block text-xs font-mono uppercase tracking-wider text-[#c084fc]">
+                Date &amp; heure locale → Timestamp
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="dateInput"
+                  type="datetime-local"
+                  step="1"
+                  class="field-dark flex-1 rounded-xl px-3 py-2 font-mono text-xs sm:text-sm"
+                />
+                <button id="dateToTimestampBtn" type="button" class="btn-violet px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">
+                  Convertir
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span id="dateTimestampResult" class="font-mono text-xs text-slate-300 break-all"></span>
+                <button id="copyTimestampResultBtn" type="button" class="text-xs text-[#00f0ff] hover:underline shrink-0 cursor-pointer">
+                  Copier
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. SÉLECTEUR DE COULEURS HEX / RGB / HSL -->
+        <div id="view-color" class="tool-view hidden space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-white">Sélecteur de couleurs HEX / RGB / HSL</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Modifiez un format pour mettre à jour l'aperçu et les autres formats.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-5 items-center">
+            <div class="flex flex-col items-center gap-3">
+              <div
+                id="colorPreviewBox"
+                class="w-full h-32 rounded-2xl border border-white/20 shadow-inner"
+                style="background-color: #00f0ff;"
+              ></div>
+              <label class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#07090f] border border-slate-800 text-xs text-slate-300 cursor-pointer">
+                <span>Palette</span>
+                <input id="colorPickerInput" type="color" value="#00f0ff" class="w-7 h-6 bg-transparent border-0 cursor-pointer" />
+              </label>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-12 font-mono text-xs font-semibold text-[#00f0ff]">HEX</span>
+                <input id="colorHexInput" type="text" spellcheck="false" class="field-dark flex-1 rounded-xl px-3.5 py-2 font-mono text-sm" />
+                <button data-copy-target="colorHexInput" type="button" class="btn-ghost px-3 py-2 rounded-xl text-xs cursor-pointer">Copier</button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="w-12 font-mono text-xs font-semibold text-[#c084fc]">RGB</span>
+                <input id="colorRgbInput" type="text" spellcheck="false" class="field-dark flex-1 rounded-xl px-3.5 py-2 font-mono text-sm" />
+                <button data-copy-target="colorRgbInput" type="button" class="btn-ghost px-3 py-2 rounded-xl text-xs cursor-pointer">Copier</button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="w-12 font-mono text-xs font-semibold text-[#00f0ff]">HSL</span>
+                <input id="colorHslInput" type="text" spellcheck="false" class="field-dark flex-1 rounded-xl px-3.5 py-2 font-mono text-sm" />
+                <button data-copy-target="colorHslInput" type="button" class="btn-ghost px-3 py-2 rounded-xl text-xs cursor-pointer">Copier</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="mt-10 pt-4 border-t border-slate-800/70 text-center text-xs text-slate-500">
+      CforCodeUtility — Exécution locale dans le navigateur.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION DES OUTILS & NAVIGATION MONOPAGE
+    // =========================================================================
+    const TOOL_META = {
+      notes: { title: 'Bloc-notes rapide', category: 'Utilitaire simple', accent: 'cyan' },
+      calc: { title: 'Calculatrice simple', category: 'Utilitaire simple', accent: 'cyan' },
+      password: { title: 'Générateur de mot de passe', category: 'Utilitaire simple', accent: 'cyan' },
+      units: { title: "Convertisseur d'unités simple", category: 'Utilitaire simple', accent: 'cyan' },
+      json: { title: 'Formateur / Validateur JSON', category: 'Outil Dev', accent: 'violet' },
+      codec: { title: 'Encodeur / Décodeur Base64 & URL', category: 'Outil Dev', accent: 'violet' },
+      uuid: { title: "Générateur d'UUID v4 & Timestamp", category: 'Outil Dev', accent: 'violet' },
+      color: { title: 'Sélecteur de couleurs HEX / RGB / HSL', category: 'Outil Dev', accent: 'violet' },
+    };
+
+    const homeView = document.getElementById('homeView');
+    const toolWorkspace = document.getElementById('toolWorkspace');
+    const workspaceCategoryBadge = document.getElementById('workspaceCategoryBadge');
+    const backToHomeBtn = document.getElementById('backToHomeBtn');
+    const headerHomeBtn = document.getElementById('headerHomeBtn');
+    const brandHomeBtn = document.getElementById('brandHomeBtn');
+    const navButtons = document.querySelectorAll('[data-nav]');
+    const openButtons = document.querySelectorAll('[data-open]');
+    const toolViews = document.querySelectorAll('.tool-view');
+
+    let currentRoute = 'home';
+
+    const toastBanner = document.getElementById('toastBanner');
+    const toastMessage = document.getElementById('toastMessage');
+    const closeToastBtn = document.getElementById('closeToastBtn');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toastBanner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBanner.classList.add('hidden');
+      }, 2400);
+    }
+
+    closeToastBtn.addEventListener('click', () => toastBanner.classList.add('hidden'));
+
+    function copyText(value, label = 'Copié dans le presse-papiers') {
+      if (value === undefined || value === null || String(value) === '') {
+        showToast('Rien à copier');
+        return;
+      }
+      const str = String(value);
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(label);
+          return;
+        }
+      } catch (_) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str)
+          .then(() => showToast(label))
+          .catch(() => showToast('Copie impossible'));
+      } else {
+        showToast('Copie impossible');
+      }
+    }
+
+    function updateNavHighlight(route) {
+      navButtons.forEach((btn) => {
+        btn.classList.remove('active-cyan', 'active-violet');
+        if (btn.dataset.nav === route) {
+          const isDev = TOOL_META[route]?.accent === 'violet';
+          btn.classList.add(isDev ? 'active-violet' : 'active-cyan');
+        }
+      });
+    }
+
+    function navigateTo(route) {
+      if (route === 'home' || !TOOL_META[route]) {
+        currentRoute = 'home';
+        homeView.classList.remove('hidden');
+        toolWorkspace.classList.add('hidden');
+        updateNavHighlight('home');
+        return;
+      }
+
+      currentRoute = route;
+      homeView.classList.add('hidden');
+      toolWorkspace.classList.remove('hidden');
+
+      toolViews.forEach((view) => view.classList.add('hidden'));
+      const activeView = document.getElementById(`view-${route}`);
+      if (activeView) activeView.classList.remove('hidden');
+
+      const meta = TOOL_META[route];
+      workspaceCategoryBadge.textContent = meta.category;
+      if (meta.accent === 'violet') {
+        workspaceCategoryBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-[#0e1320] border border-[#a855f7]/45 text-[#d8b4fe]';
+      } else {
+        workspaceCategoryBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-[#0e1320] border border-[#00f0ff]/40 text-[#00f0ff]';
+      }
+
+      updateNavHighlight(route);
+    }
+
+    backToHomeBtn.addEventListener('click', () => navigateTo('home'));
+    headerHomeBtn.addEventListener('click', () => navigateTo('home'));
+    brandHomeBtn.addEventListener('click', () => navigateTo('home'));
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+    });
+
+    openButtons.forEach((btn) => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.open));
+    });
+
+    // =========================================================================
+    // 1. BLOC-NOTES RAPIDE (LOCALSTORAGE + COMPTEURS)
+    // =========================================================================
+    const NOTES_STORAGE_KEY = 'cforcodeutility_notes_v1';
+    const notesTextarea = document.getElementById('notesTextarea');
+    const notesWordsCount = document.getElementById('notesWordsCount');
+    const notesCharsCount = document.getElementById('notesCharsCount');
+    const notesSaveStatus = document.getElementById('notesSaveStatus');
+    const notesCopyBtn = document.getElementById('notesCopyBtn');
+    const notesClearBtn = document.getElementById('notesClearBtn');
+
+    function updateNotesStats() {
+      const txt = notesTextarea.value;
+      const trimmed = txt.trim();
+      notesWordsCount.textContent = String(trimmed ? trimmed.split(/\s+/).length : 0);
+      notesCharsCount.textContent = String(txt.length);
+    }
+
+    function loadNotes() {
+      try {
+        const saved = localStorage.getItem(NOTES_STORAGE_KEY);
+        if (saved !== null) notesTextarea.value = saved;
+      } catch (_) {}
+      updateNotesStats();
+    }
+
+    notesTextarea.addEventListener('input', () => {
+      updateNotesStats();
+      try {
+        localStorage.setItem(NOTES_STORAGE_KEY, notesTextarea.value);
+        notesSaveStatus.textContent = 'Sauvegardé';
+      } catch (_) {
+        notesSaveStatus.textContent = 'Mémoire locale indisponible';
+      }
+    });
+
+    notesCopyBtn.addEventListener('click', () => copyText(notesTextarea.value, 'Notes copiées'));
+    notesClearBtn.addEventListener('click', () => {
+      notesTextarea.value = '';
+      updateNotesStats();
+      try { localStorage.removeItem(NOTES_STORAGE_KEY); } catch (_) {}
+      showToast('Bloc-notes effacé');
+    });
+
+    loadNotes();
+
+    // =========================================================================
+    // 2. CALCULATRICE SIMPLE (CLAVIER + POURCENTAGE)
+    // =========================================================================
+    const calcExpressionEl = document.getElementById('calcExpression');
+    const calcDisplayEl = document.getElementById('calcDisplay');
+    const calcButtons = document.querySelectorAll('[data-calc]');
+
+    let calcCurrent = '0';
+    let calcPrevious = null;
+    let calcOperator = null;
+    let calcResetNext = false;
+
+    function refreshCalcScreen() {
+      calcDisplayEl.textContent = calcCurrent;
+      if (calcPrevious !== null && calcOperator) {
+        const symbol = { '/': '÷', '*': '×', '-': '−', '+': '+' }[calcOperator] || calcOperator;
+        calcExpressionEl.textContent = `${calcPrevious} ${symbol}`;
+      } else {
+        calcExpressionEl.textContent = '';
+      }
+    }
+
+    function computeBinary(a, b, op) {
+      if (op === '+') return a + b;
+      if (op === '-') return a - b;
+      if (op === '*') return a * b;
+      if (op === '/') return b === 0 ? NaN : a / b;
+      return b;
+    }
+
+    function handleCalcInput(token) {
+      if (token === 'clear') {
+        calcCurrent = '0';
+        calcPrevious = null;
+        calcOperator = null;
+        calcResetNext = false;
+        refreshCalcScreen();
+        return;
+      }
+
+      if (token === 'back') {
+        if (calcResetNext || calcCurrent === 'Erreur') {
+          calcCurrent = '0';
+          calcResetNext = false;
+        } else if (calcCurrent.length > 1) {
+          calcCurrent = calcCurrent.slice(0, -1);
+        } else {
+          calcCurrent = '0';
+        }
+        refreshCalcScreen();
+        return;
+      }
+
+      if (token === '%') {
+        const val = parseFloat(calcCurrent);
+        if (!isNaN(val)) {
+          calcCurrent = String(Number(((calcPrevious !== null && calcOperator) ? (calcPrevious * val) / 100 : val / 100).toPrecision(10)));
+          refreshCalcScreen();
+        }
+        return;
+      }
+
+      if (/^[0-9]$/.test(token)) {
+        if (calcCurrent === '0' || calcResetNext || calcCurrent === 'Erreur') {
+          calcCurrent = token;
+          calcResetNext = false;
+        } else if (calcCurrent.length < 16) {
+          calcCurrent += token;
+        }
+        refreshCalcScreen();
+        return;
+      }
+
+      if (token === '.') {
+        if (calcResetNext || calcCurrent === 'Erreur') {
+          calcCurrent = '0.';
+          calcResetNext = false;
+        } else if (!calcCurrent.includes('.')) {
+          calcCurrent += '.';
+        }
+        refreshCalcScreen();
+        return;
+      }
+
+      if (['+', '-', '*', '/'].includes(token)) {
+        const num = parseFloat(calcCurrent);
+        if (isNaN(num)) return;
+
+        if (calcPrevious !== null && calcOperator && !calcResetNext) {
+          const res = computeBinary(calcPrevious, num, calcOperator);
+          if (!isFinite(res) || isNaN(res)) {
+            calcCurrent = 'Erreur';
+            calcPrevious = null;
+            calcOperator = null;
+            calcResetNext = true;
+            refreshCalcScreen();
+            return;
+          }
+          calcPrevious = Number(res.toPrecision(12));
+          calcCurrent = String(calcPrevious);
+        } else {
+          calcPrevious = num;
+        }
+        calcOperator = token;
+        calcResetNext = true;
+        refreshCalcScreen();
+        return;
+      }
+
+      if (token === '=') {
+        if (calcPrevious === null || !calcOperator) return;
+        const currNum = parseFloat(calcCurrent);
+        if (isNaN(currNum)) return;
+        const res = computeBinary(calcPrevious, currNum, calcOperator);
+        if (!isFinite(res) || isNaN(res)) {
+          calcCurrent = 'Erreur';
+        } else {
+          calcCurrent = String(Number(res.toPrecision(12)));
+        }
+        calcPrevious = null;
+        calcOperator = null;
+        calcResetNext = true;
+        refreshCalcScreen();
+      }
+    }
+
+    calcButtons.forEach((btn) => {
+      btn.addEventListener('click', () => handleCalcInput(btn.dataset.calc));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (currentRoute !== 'calc') return;
+      const key = event.key;
+      if (/^[0-9]$/.test(key) || ['+', '-', '*', '/', '.', '%'].includes(key)) {
+        event.preventDefault();
+        handleCalcInput(key);
+      } else if (key === 'Enter' || key === '=') {
+        event.preventDefault();
+        handleCalcInput('=');
+      } else if (key === 'Backspace') {
+        event.preventDefault();
+        handleCalcInput('back');
+      } else if (key === 'Escape') {
+        event.preventDefault();
+        handleCalcInput('clear');
+      }
+    });
+
+    refreshCalcScreen();
+
+    // =========================================================================
+    // 3. GÉNÉRATEUR DE MOT DE PASSE
+    // =========================================================================
+    const passwordResult = document.getElementById('passwordResult');
+    const passwordLengthRange = document.getElementById('passwordLengthRange');
+    const passwordLengthDisplay = document.getElementById('passwordLengthDisplay');
+    const pwUpper = document.getElementById('pwUpper');
+    const pwLower = document.getElementById('pwLower');
+    const pwNumbers = document.getElementById('pwNumbers');
+    const pwSymbols = document.getElementById('pwSymbols');
+    const passwordGenerateBtn = document.getElementById('passwordGenerateBtn');
+    const passwordCopyBtn = document.getElementById('passwordCopyBtn');
+
+    function randInt(max) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function buildPassword() {
+      const len = parseInt(passwordLengthRange.value, 10) || 16;
+      passwordLengthDisplay.textContent = String(len);
+
+      const sets = [];
+      if (pwUpper.checked) sets.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+      if (pwLower.checked) sets.push('abcdefghijklmnopqrstuvwxyz');
+      if (pwNumbers.checked) sets.push('0123456789');
+      if (pwSymbols.checked) sets.push('!@#$%^&*()-_=+[]{};:,.<>?');
+
+      if (sets.length === 0) {
+        pwLower.checked = true;
+        sets.push('abcdefghijklmnopqrstuvwxyz');
+        showToast('Minuscules activées par défaut');
+      }
+
+      const pool = sets.join('');
+      const chars = [];
+
+      for (let i = 0; i < sets.length && chars.length < len; i++) {
+        chars.push(sets[i][randInt(sets[i].length)]);
+      }
+      while (chars.length < len) {
+        chars.push(pool[randInt(pool.length)]);
+      }
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+
+      passwordResult.value = chars.join('');
+    }
+
+    [passwordLengthRange, pwUpper, pwLower, pwNumbers, pwSymbols].forEach((el) => {
+      el.addEventListener('input', buildPassword);
+      el.addEventListener('change', buildPassword);
+    });
+    passwordGenerateBtn.addEventListener('click', buildPassword);
+    passwordCopyBtn.addEventListener('click', () => copyText(passwordResult.value, 'Mot de passe copié'));
+
+    buildPassword();
+
+    // =========================================================================
+    // 4. CONVERTISSEUR D'UNITÉS SIMPLE (LONGUEUR & POIDS)
+    // =========================================================================
+    const UNIT_DATA = {
+      length: {
+        // Facteurs en mètres
+        units: [
+          { id: 'cm', label: 'Centimètres (cm)', factorToBase: 0.01 },
+          { id: 'm', label: 'Mètres (m)', factorToBase: 1 },
+          { id: 'km', label: 'Kilomètres (km)', factorToBase: 1000 },
+          { id: 'in', label: 'Pouces (in)', factorToBase: 0.0254 },
+        ],
+        defaultFrom: 'cm',
+        defaultTo: 'in',
+      },
+      weight: {
+        // Facteurs en kilogrammes
+        units: [
+          { id: 'g', label: 'Grammes (g)', factorToBase: 0.001 },
+          { id: 'kg', label: 'Kilogrammes (kg)', factorToBase: 1 },
+          { id: 'lb', label: 'Livres (lb)', factorToBase: 0.45359237 },
+        ],
+        defaultFrom: 'kg',
+        defaultTo: 'lb',
+      },
+    };
+
+    const unitCatLengthBtn = document.getElementById('unitCatLengthBtn');
+    const unitCatWeightBtn = document.getElementById('unitCatWeightBtn');
+    const unitFromSelect = document.getElementById('unitFromSelect');
+    const unitToSelect = document.getElementById('unitToSelect');
+    const unitFromValue = document.getElementById('unitFromValue');
+    const unitToValue = document.getElementById('unitToValue');
+
+    let currentUnitCategory = 'length';
+
+    function populateUnitSelects(category) {
+      const config = UNIT_DATA[category];
+      unitFromSelect.innerHTML = '';
+      unitToSelect.innerHTML = '';
+
+      config.units.forEach((u) => {
+        const opt1 = document.createElement('option');
+        opt1.value = u.id;
+        opt1.textContent = u.label;
+        unitFromSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = u.id;
+        opt2.textContent = u.label;
+        unitToSelect.appendChild(opt2);
+      });
+
+      unitFromSelect.value = config.defaultFrom;
+      unitToSelect.value = config.defaultTo;
+    }
+
+    function convertUnits() {
+      const config = UNIT_DATA[currentUnitCategory];
+      const fromUnit = config.units.find((u) => u.id === unitFromSelect.value);
+      const toUnit = config.units.find((u) => u.id === unitToSelect.value);
+      const val = parseFloat(unitFromValue.value);
+
+      if (!fromUnit || !toUnit || isNaN(val)) {
+        unitToValue.value = '';
+        return;
+      }
+
+      const baseValue = val * fromUnit.factorToBase;
+      const converted = baseValue / toUnit.factorToBase;
+      unitToValue.value = String(Number(converted.toPrecision(8)));
+    }
+
+    function setUnitCategory(cat) {
+      currentUnitCategory = cat;
+      if (cat === 'length') {
+        unitCatLengthBtn.className = 'btn-cyan flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer';
+        unitCatWeightBtn.className = 'btn-ghost flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer';
+      } else {
+        unitCatWeightBtn.className = 'btn-cyan flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer';
+        unitCatLengthBtn.className = 'btn-ghost flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer';
+      }
+      populateUnitSelects(cat);
+      convertUnits();
+    }
+
+    unitCatLengthBtn.addEventListener('click', () => setUnitCategory('length'));
+    unitCatWeightBtn.addEventListener('click', () => setUnitCategory('weight'));
+    unitFromSelect.addEventListener('change', convertUnits);
+    unitToSelect.addEventListener('change', convertUnits);
+    unitFromValue.addEventListener('input', convertUnits);
+
+    setUnitCategory('length');
+
+    // =========================================================================
+    // 5. FORMATEUR / VALIDATEUR JSON
+    // =========================================================================
+    const jsonInput = document.getElementById('jsonInput');
+    const jsonStatusBadge = document.getElementById('jsonStatusBadge');
+    const jsonErrorBox = document.getElementById('jsonErrorBox');
+    const jsonFormatBtn = document.getElementById('jsonFormatBtn');
+    const jsonMinifyBtn = document.getElementById('jsonMinifyBtn');
+    const jsonValidateBtn = document.getElementById('jsonValidateBtn');
+    const jsonCopyBtn = document.getElementById('jsonCopyBtn');
+
+    function setJsonSuccess(label) {
+      jsonErrorBox.classList.add('hidden');
+      jsonErrorBox.textContent = '';
+      jsonStatusBadge.textContent = label;
+      jsonStatusBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-400/50 text-emerald-300';
+    }
+
+    function setJsonError(errMessage) {
+      jsonErrorBox.textContent = `Erreur JSON : ${errMessage}`;
+      jsonErrorBox.classList.remove('hidden');
+      jsonStatusBadge.textContent = 'JSON invalide';
+      jsonStatusBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-rose-950/60 border border-rose-400/50 text-rose-300';
+    }
+
+    function processJson(mode) {
+      const raw = jsonInput.value.trim();
+      if (!raw) {
+        setJsonError('Le champ JSON est vide.');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (mode === 'format') {
+          jsonInput.value = JSON.stringify(parsed, null, 2);
+          setJsonSuccess('JSON formaté');
+        } else if (mode === 'minify') {
+          jsonInput.value = JSON.stringify(parsed);
+          setJsonSuccess('JSON minifié');
+        } else {
+          setJsonSuccess('JSON valide');
+        }
+      } catch (err) {
+        setJsonError(err && err.message ? err.message : 'Syntaxe incorrecte');
+      }
+    }
+
+    jsonFormatBtn.addEventListener('click', () => processJson('format'));
+    jsonMinifyBtn.addEventListener('click', () => processJson('minify'));
+    jsonValidateBtn.addEventListener('click', () => processJson('validate'));
+    jsonCopyBtn.addEventListener('click', () => copyText(jsonInput.value, 'JSON copié'));
+
+    // =========================================================================
+    // 6. ENCODEUR / DÉCODEUR BASE64 & URL
+    // =========================================================================
+    const codecModeBase64Btn = document.getElementById('codecModeBase64Btn');
+    const codecModeUrlBtn = document.getElementById('codecModeUrlBtn');
+    const codecSourceLabel = document.getElementById('codecSourceLabel');
+    const codecTargetLabel = document.getElementById('codecTargetLabel');
+    const codecSource = document.getElementById('codecSource');
+    const codecTarget = document.getElementById('codecTarget');
+    const codecEncodeBtn = document.getElementById('codecEncodeBtn');
+    const codecDecodeBtn = document.getElementById('codecDecodeBtn');
+    const codecClearBtn = document.getElementById('codecClearBtn');
+    const codecCopyBtn = document.getElementById('codecCopyBtn');
+    const codecErrorMsg = document.getElementById('codecErrorMsg');
+
+    let codecMode = 'base64';
+
+    function setCodecMode(mode) {
+      codecMode = mode;
+      codecErrorMsg.classList.add('hidden');
+      codecErrorMsg.textContent = '';
+
+      if (mode === 'base64') {
+        codecModeBase64Btn.className = 'btn-cyan px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer';
+        codecModeUrlBtn.className = 'btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer';
+        codecTargetLabel.textContent = 'Résultat Base64';
+      } else {
+        codecModeUrlBtn.className = 'btn-cyan px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer';
+        codecModeBase64Btn.className = 'btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer';
+        codecTargetLabel.textContent = 'Résultat URL';
+      }
+    }
+
+    function encodeToBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function decodeFromBase64Utf8(b64Str) {
+      const bin = atob(b64Str.trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function runCodec(action) {
+      codecErrorMsg.classList.add('hidden');
+      codecErrorMsg.textContent = '';
+      const inputVal = codecSource.value;
+
+      if (!inputVal) {
+        codecTarget.value = '';
+        return;
+      }
+
+      try {
+        if (codecMode === 'base64') {
+          codecTarget.value = action === 'encode'
+            ? encodeToBase64Utf8(inputVal)
+            : decodeFromBase64Utf8(inputVal);
+        } else {
+          codecTarget.value = action === 'encode'
+            ? encodeURIComponent(inputVal)
+            : decodeURIComponent(inputVal);
+        }
+      } catch (_) {
+        codecErrorMsg.textContent = action === 'decode'
+          ? `Chaîne ${codecMode.toUpperCase()} invalide pour le décodage.`
+          : "Impossible d'encoder cette entrée.";
+        codecErrorMsg.classList.remove('hidden');
+      }
+    }
+
+    codecModeBase64Btn.addEventListener('click', () => setCodecMode('base64'));
+    codecModeUrlBtn.addEventListener('click', () => setCodecMode('url'));
+    codecEncodeBtn.addEventListener('click', () => runCodec('encode'));
+    codecDecodeBtn.addEventListener('click', () => runCodec('decode'));
+    codecSource.addEventListener('input', () => runCodec('encode'));
+
+    codecClearBtn.addEventListener('click', () => {
+      codecSource.value = '';
+      codecTarget.value = '';
+      codecErrorMsg.classList.add('hidden');
+    });
+
+    codecCopyBtn.addEventListener('click', () => copyText(codecTarget.value, 'Résultat copié'));
+
+    // =========================================================================
+    // 7. GÉNÉRATEUR D'UUID V4 & TIMESTAMP
+    // =========================================================================
+    const uuidOutput = document.getElementById('uuidOutput');
+    const uuidGenerateBtn = document.getElementById('uuidGenerateBtn');
+    const uuidCopyBtn = document.getElementById('uuidCopyBtn');
+
+    const timestampInput = document.getElementById('timestampInput');
+    const timestampNowBtn = document.getElementById('timestampNowBtn');
+    const timestampToDateBtn = document.getElementById('timestampToDateBtn');
+    const timestampDateResult = document.getElementById('timestampDateResult');
+
+    const dateInput = document.getElementById('dateInput');
+    const dateToTimestampBtn = document.getElementById('dateToTimestampBtn');
+    const dateTimestampResult = document.getElementById('dateTimestampResult');
+    const copyTimestampResultBtn = document.getElementById('copyTimestampResultBtn');
+
+    function generateUuidV4() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      const bytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+
+    function refreshUuid() {
+      uuidOutput.value = generateUuidV4();
+    }
+
+    function convertTimestampToDate() {
+      const sec = parseInt(timestampInput.value, 10);
+      if (isNaN(sec)) {
+        timestampDateResult.textContent = 'Timestamp invalide';
+        return;
+      }
+      const d = new Date(sec * 1000);
+      if (isNaN(d.getTime())) {
+        timestampDateResult.textContent = 'Date hors limites';
+        return;
+      }
+      timestampDateResult.textContent = `Local : ${d.toLocaleString('fr-FR')} | UTC : ${d.toUTCString()}`;
+    }
+
+    function toLocalDatetimeInputValue(dateObj) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+    }
+
+    function convertDateToTimestamp() {
+      if (!dateInput.value) {
+        dateTimestampResult.textContent = '';
+        return;
+      }
+      const ms = new Date(dateInput.value).getTime();
+      if (isNaN(ms)) {
+        dateTimestampResult.textContent = 'Date invalide';
+        return;
+      }
+      dateTimestampResult.textContent = String(Math.floor(ms / 1000));
+    }
+
+    function setNowTimestamp() {
+      const now = new Date();
+      const sec = Math.floor(now.getTime() / 1000);
+      timestampInput.value = String(sec);
+      dateInput.value = toLocalDatetimeInputValue(now);
+      convertTimestampToDate();
+      convertDateToTimestamp();
+    }
+
+    uuidGenerateBtn.addEventListener('click', refreshUuid);
+    uuidCopyBtn.addEventListener('click', () => copyText(uuidOutput.value, 'UUID v4 copié'));
+    timestampNowBtn.addEventListener('click', setNowTimestamp);
+    timestampToDateBtn.addEventListener('click', convertTimestampToDate);
+    timestampInput.addEventListener('input', convertTimestampToDate);
+    dateToTimestampBtn.addEventListener('click', convertDateToTimestamp);
+    dateInput.addEventListener('change', convertDateToTimestamp);
+    copyTimestampResultBtn.addEventListener('click', () => copyText(dateTimestampResult.textContent, 'Timestamp copié'));
+
+    refreshUuid();
+    setNowTimestamp();
+
+    // =========================================================================
+    // 8. SÉLECTEUR DE COULEURS HEX / RGB / HSL
+    // =========================================================================
+    const colorPreviewBox = document.getElementById('colorPreviewBox');
+    const colorPickerInput = document.getElementById('colorPickerInput');
+    const colorHexInput = document.getElementById('colorHexInput');
+    const colorRgbInput = document.getElementById('colorRgbInput');
+    const colorHslInput = document.getElementById('colorHslInput');
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map((n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.trim().replace(/^#/, '');
+      if (!/^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/.test(clean)) return null;
+      const full = clean.length === 3
+        ? clean.split('').map((c) => c + c).join('')
+        : clean;
+      return {
+        r: parseInt(full.slice(0, 2), 16),
+        g: parseInt(full.slice(2, 4), 16),
+        b: parseInt(full.slice(4, 6), 16),
+      };
+    }
+
+    function parseRgbString(str) {
+      const match = str.trim().match(/^rgba?\(\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})(?:\s*,\s*[0-9.]+)?\s*\)$/i);
+      if (!match) return null;
+      const r = parseInt(match[1], 10);
+      const g = parseInt(match[2], 10);
+      const b = parseInt(match[3], 10);
+      if ([r, g, b].some((n) => n < 0 || n > 255)) return null;
+      return { r, g, b };
+    }
+
+    function rgbToHsl(r, g, b) {
+      const rn = r / 255;
+      const gn = g / 255;
+      const bn = b / 255;
+      const max = Math.max(rn, gn, bn);
+      const min = Math.min(rn, gn, bn);
+      const l = (max + min) / 2;
+      let h = 0;
+      let s = 0;
+
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case rn:
+            h = (gn - bn) / d + (gn < bn ? 6 : 0);
+            break;
+          case gn:
+            h = (bn - rn) / d + 2;
+            break;
+          case bn:
+            h = (rn - gn) / d + 4;
+            break;
+        }
+        h /= 6;
+      }
+
+      return {
+        h: Math.round(h * 360),
+        s: Math.round(s * 100),
+        l: Math.round(l * 100),
+      };
+    }
+
+    function hslToRgb(h, s, l) {
+      const hn = (((h % 360) + 360) % 360) / 360;
+      const sn = clamp(s, 0, 100) / 100;
+      const ln = clamp(l, 0, 100) / 100;
+
+      if (sn === 0) {
+        const val = Math.round(ln * 255);
+        return { r: val, g: val, b: val };
+      }
+
+      const hue2rgb = (p, q, t) => {
+        let tt = t;
+        if (tt < 0) tt += 1;
+        if (tt > 1) tt -= 1;
+        if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+        if (tt < 1 / 2) return q;
+        if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+        return p;
+      };
+
+      const q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;
+      const p = 2 * ln - q;
+
+      return {
+        r: Math.round(hue2rgb(p, q, hn + 1 / 3) * 255),
+        g: Math.round(hue2rgb(p, q, hn) * 255),
+        b: Math.round(hue2rgb(p, q, hn - 1 / 3) * 255),
+      };
+    }
+
+    function parseHslString(str) {
+      const match = str.trim().match(/^hsla?\(\s*(-?[0-9]+)\s*,\s*([0-9]{1,3})%?\s*,\s*([0-9]{1,3})%?(?:\s*,\s*[0-9.]+)?\s*\)$/i);
+      if (!match) return null;
+      return {
+        h: parseInt(match[1], 10),
+        s: clamp(parseInt(match[2], 10), 0, 100),
+        l: clamp(parseInt(match[3], 10), 0, 100),
+      };
+    }
+
+    function syncColorFromRgb(r, g, b, sourceField) {
+      const hex = rgbToHex(r, g, b);
+      const hsl = rgbToHsl(r, g, b);
+
+      colorPreviewBox.style.backgroundColor = hex;
+      if (sourceField !== 'picker') colorPickerInput.value = hex;
+      if (sourceField !== 'hex') colorHexInput.value = hex;
+      if (sourceField !== 'rgb') colorRgbInput.value = `rgb(${r}, ${g}, ${b})`;
+      if (sourceField !== 'hsl') colorHslInput.value = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+    }
+
+    colorPickerInput.addEventListener('input', () => {
+      const rgb = hexToRgb(colorPickerInput.value);
+      if (rgb) syncColorFromRgb(rgb.r, rgb.g, rgb.b, 'picker');
+    });
+
+    colorHexInput.addEventListener('input', () => {
+      const rgb = hexToRgb(colorHexInput.value);
+      if (rgb) syncColorFromRgb(rgb.r, rgb.g, rgb.b, 'hex');
+    });
+
+    colorRgbInput.addEventListener('input', () => {
+      const rgb = parseRgbString(colorRgbInput.value);
+      if (rgb) syncColorFromRgb(rgb.r, rgb.g, rgb.b, 'rgb');
+    });
+
+    colorHslInput.addEventListener('input', () => {
+      const hsl = parseHslString(colorHslInput.value);
+      if (hsl) {
+        const rgb = hslToRgb(hsl.h, hsl.s, hsl.l);
+        syncColorFromRgb(rgb.r, rgb.g, rgb.b, 'hsl');
+      }
+    });
+
+    document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.copyTarget);
+        if (target) copyText(target.value, 'Couleur copiée');
+      });
+    });
+
+    // Couleur initiale
+    syncColorFromRgb(0, 240, 255, 'init');
+  </script>
+</body>
+</html>
