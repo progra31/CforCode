@@ -1,4 +1,9 @@
-<title>Révis'Tout — Cahier de Révision du CP à la Terminale</title>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Révis'Tout — Cahier de Révision du CP à la Terminale</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter, Patrick Hand (manuscrit) & Courier Prime (machine à écrire) -->
@@ -93,11 +98,11 @@
     <header class="bg-chalkboard text-white sticky top-0 z-40 border-b-4 border-amber-700 shadow-sm">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <!-- Logo étiquette d'écolier -->
-            <button onclick="app.navigate('home')" class="flex items-center gap-3 text-left group focus:outline-none">
-                <div class="bg-white text-bic border-2 border-bic px-2.5 py-1 rounded shadow-sm transform -rotate-2 group-hover:rotate-0 transition-transform">
+            <button type="button" data-action="navigate" data-view="home" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="bg-white text-bic border-2 border-bic px-2.5 py-1 rounded shadow-sm transform -rotate-2 group-hover:rotate-0 transition-transform pointer-events-none">
                     <span class="font-hand font-bold text-xl tracking-wide">R'</span>
                 </div>
-                <div>
+                <div class="pointer-events-none">
                     <span class="font-hand text-2xl sm:text-3xl tracking-wide text-white">Révis'<span class="text-highlighter underline decoration-wavy decoration-1">Tout</span></span>
                     <span class="hidden sm:inline-block ml-2 text-xs bg-white/15 text-amber-100 px-2.5 py-0.5 rounded border border-white/25 font-sans">
                         Cahier scolaire • CP → Terminale
@@ -118,10 +123,10 @@
                         <span id="nav-quiz-count">0 devoir</span>
                     </div>
                 </div>
-                <button onclick="app.navigate('levels')" class="bg-white hover:bg-amber-50 text-chalkboard font-bold text-sm px-4 py-2 rounded border-2 border-white shadow-sm transition flex items-center gap-2">
-                    <i class="fa-solid fa-book"></i>
-                    <span class="hidden sm:inline">Ma classe</span>
-                    <span class="sm:hidden">Classes</span>
+                <button type="button" data-action="navigate" data-view="levels" class="bg-white hover:bg-amber-50 text-chalkboard font-bold text-sm px-4 py-2 rounded border-2 border-white shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-book pointer-events-none"></i>
+                    <span class="hidden sm:inline pointer-events-none">Ma classe</span>
+                    <span class="sm:hidden pointer-events-none">Classes</span>
                 </button>
             </div>
         </div>
@@ -133,8 +138,8 @@
             <nav id="breadcrumb-list" class="flex items-center flex-wrap gap-1.5 text-sm text-slate-600">
                 <!-- Généré dynamiquement -->
             </nav>
-            <button id="btn-back" onclick="app.goBack()" class="text-sm font-bold text-bic hover:underline flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 transition">
-                <i class="fa-solid fa-arrow-left"></i> Retour
+            <button type="button" id="btn-back" data-action="go-back" class="text-sm font-bold text-bic hover:underline flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 transition">
+                <i class="fa-solid fa-arrow-left pointer-events-none"></i> <span class="pointer-events-none">Retour</span>
             </button>
         </div>
     </div>
@@ -154,7 +159,7 @@
                 <span class="font-hand text-xl text-bic font-bold">Révis'Tout</span> — Cahier de révision conforme aux programmes scolaires français (Cycles 2, 3, 4 et Lycée).
             </div>
             <div>
-                <button onclick="app.resetProgress()" class="text-slate-500 hover:text-correction transition text-xs underline">
+                <button type="button" data-action="reset-progress" class="text-slate-500 hover:text-correction transition text-xs underline">
                     Effacer mon relevé de notes
                 </button>
             </div>
@@ -238,7 +243,6 @@
                 francais_prim: {
                     title: 'Français',
                     icon: 'fa-feather-pointed',
-                    color: 'rose',
                     desc: 'Grammaire, conjugaison, orthographe et compréhension.',
                     chapters: [
                         {
@@ -280,7 +284,6 @@
                 maths_prim: {
                     title: 'Mathématiques',
                     icon: 'fa-calculator',
-                    color: 'indigo',
                     desc: 'Numération, calcul mental, géométrie et mesures.',
                     chapters: [
                         {
@@ -322,7 +325,6 @@
                 qlm: {
                     title: 'Questionner le monde',
                     icon: 'fa-seedling',
-                    color: 'emerald',
                     desc: 'Le temps, l’espace, le vivant et la matière (CP-CE2).',
                     chapters: [
                         {
@@ -346,7 +348,6 @@
                 histgeo_prim: {
                     title: 'Histoire & Géographie',
                     icon: 'fa-earth-europe',
-                    color: 'amber',
                     desc: 'Les grandes périodes historiques et le territoire français (CM1-CM2).',
                     chapters: [
                         {
@@ -371,7 +372,6 @@
                 sciences_prim: {
                     title: 'Sciences et Technologie',
                     icon: 'fa-flask',
-                    color: 'cyan',
                     desc: 'Le vivant, l’énergie, la Terre et les objets techniques.',
                     chapters: [
                         {
@@ -395,7 +395,6 @@
                 anglais_prim: {
                     title: 'Anglais',
                     icon: 'fa-language',
-                    color: 'sky',
                     desc: 'Vocabulaire de base, salutations et nombres.',
                     chapters: [
                         {
@@ -421,7 +420,6 @@
                 maths_col: {
                     title: 'Mathématiques',
                     icon: 'fa-square-root-variable',
-                    color: 'indigo',
                     desc: 'Nombres et calculs, géométrie, fonctions et probabilités.',
                     chapters: [
                         {
@@ -463,7 +461,6 @@
                 francais_col: {
                     title: 'Français',
                     icon: 'fa-book-open',
-                    color: 'rose',
                     desc: 'Analyse grammaticale, figures de style et histoire littéraire (Brevet).',
                     chapters: [
                         {
@@ -489,7 +486,6 @@
                 histgeo_col: {
                     title: 'Histoire-Géo & EMC',
                     icon: 'fa-landmark',
-                    color: 'amber',
                     desc: 'Repères historiques, dynamiques territoriales et citoyenneté.',
                     chapters: [
                         {
@@ -513,7 +509,6 @@
                 svt_col: {
                     title: 'SVT',
                     icon: 'fa-dna',
-                    color: 'emerald',
                     desc: 'La planète Terre, le vivant et le corps humain.',
                     chapters: [
                         {
@@ -537,7 +532,6 @@
                 physique_col: {
                     title: 'Physique-Chimie',
                     icon: 'fa-atom',
-                    color: 'cyan',
                     desc: 'Matière, mouvements, énergie et circuits électriques.',
                     chapters: [
                         {
@@ -561,7 +555,6 @@
                 anglais_col: {
                     title: 'Anglais',
                     icon: 'fa-earth-americas',
-                    color: 'sky',
                     desc: 'Temps grammaticaux, modaux et compréhension culturelle.',
                     chapters: [
                         {
@@ -586,7 +579,6 @@
                 maths_lyc: {
                     title: 'Mathématiques',
                     icon: 'fa-infinity',
-                    color: 'indigo',
                     desc: 'Analyse, dérivation, suites numériques, vecteurs et probabilités.',
                     chapters: [
                         {
@@ -611,7 +603,6 @@
                 philo_lyc: {
                     title: 'Philosophie',
                     icon: 'fa-brain',
-                    color: 'purple',
                     desc: 'Notions au programme du Bac, repères conceptuels et méthodologie.',
                     chapters: [
                         {
@@ -635,7 +626,6 @@
                 francais_lyc: {
                     title: 'Français (Bac)',
                     icon: 'fa-scroll',
-                    color: 'rose',
                     desc: 'Objets d’étude (Poésie, Roman, Théâtre, Littérature d’idées) et commentaire.',
                     chapters: [
                         {
@@ -659,7 +649,6 @@
                 histgeo_lyc: {
                     title: 'Histoire-Géographie',
                     icon: 'fa-globe',
-                    color: 'amber',
                     desc: 'Les grands bouleversements mondiaux et la mondialisation.',
                     chapters: [
                         {
@@ -683,7 +672,6 @@
                 physique_lyc: {
                     title: 'Physique-Chimie',
                     icon: 'fa-radiation',
-                    color: 'cyan',
                     desc: 'Constitution de la matière, mécanique, ondes et énergie.',
                     chapters: [
                         {
@@ -707,7 +695,6 @@
                 svt_lyc: {
                     title: 'SVT',
                     icon: 'fa-microscope',
-                    color: 'emerald',
                     desc: 'Génétique, évolution, climat et corps humain.',
                     chapters: [
                         {
@@ -731,7 +718,6 @@
                 anglais_lyc: {
                     title: 'Anglais (LVA)',
                     icon: 'fa-comments',
-                    color: 'sky',
                     desc: 'Axes culturels du Bac, expression écrite et grammaire avancée.',
                     chapters: [
                         {
@@ -757,6 +743,7 @@
 
         /**
          * MOTEUR DE L'APPLICATION RÉVIS'TOUT
+         * Utilise une délégation d'événements globale (data-action) pour garantir que tous les boutons fonctionnent.
          */
         class RevisToutApp {
             constructor() {
@@ -766,6 +753,7 @@
                     selectedClass: null,
                     selectedSubjectId: null,
                     selectedChapterId: null,
+                    subjectTab: 'lessons', // 'lessons' | 'eval' (utile sur mobile ou onglets)
                     // État du quiz actif
                     quiz: {
                         title: '',
@@ -773,6 +761,7 @@
                         questions: [],
                         currentIndex: 0,
                         score: 0,
+                        selectedOption: null, // option sélectionnée avant validation
                         userAnswers: [], // { question, selectedIndex, isCorrect }
                         answeredCurrent: false,
                         timerEnabled: false,
@@ -787,8 +776,97 @@
                 this.breadcrumbBar = document.getElementById('breadcrumb-bar');
                 this.breadcrumbList = document.getElementById('breadcrumb-list');
                 
+                this.bindGlobalEvents();
                 this.updateNavbarStats();
                 this.render();
+            }
+
+            // --- DÉLÉGATION D'ÉVÉNEMENTS UNIQUE ET FIABLE ---
+            bindGlobalEvents() {
+                document.addEventListener('click', (e) => {
+                    const trigger = e.target.closest('[data-action]');
+                    if (!trigger) return;
+
+                    const action = trigger.getAttribute('data-action');
+                    switch (action) {
+                        case 'navigate': {
+                            const view = trigger.getAttribute('data-view');
+                            if (view) this.navigate(view);
+                            break;
+                        }
+                        case 'go-back': {
+                            this.goBack();
+                            break;
+                        }
+                        case 'scroll-cycles': {
+                            const el = document.getElementById('cycles-preview');
+                            if (el) el.scrollIntoView({ behavior: 'smooth' });
+                            break;
+                        }
+                        case 'reset-progress': {
+                            this.resetProgress();
+                            break;
+                        }
+                        case 'select-class': {
+                            const cycleId = trigger.getAttribute('data-cycle-id');
+                            const classId = trigger.getAttribute('data-class-id');
+                            this.selectClass(cycleId, classId);
+                            break;
+                        }
+                        case 'start-general-quiz': {
+                            this.startGeneralQuiz();
+                            break;
+                        }
+                        case 'select-subject': {
+                            const subjectId = trigger.getAttribute('data-subject-id');
+                            this.selectSubject(subjectId);
+                            break;
+                        }
+                        case 'open-lesson': {
+                            const chapterId = trigger.getAttribute('data-chapter-id');
+                            this.openLesson(chapterId);
+                            break;
+                        }
+                        case 'start-subject-all-quiz': {
+                            this.startSubjectAllQuiz();
+                            break;
+                        }
+                        case 'start-chapter-quiz': {
+                            const chapterId = trigger.getAttribute('data-chapter-id');
+                            this.startChapterQuiz(chapterId);
+                            break;
+                        }
+                        case 'toggle-all-chapters': {
+                            this.toggleAllChapters();
+                            break;
+                        }
+                        case 'start-custom-quiz': {
+                            this.startCustomQuiz();
+                            break;
+                        }
+                        case 'select-option': {
+                            const idx = parseInt(trigger.getAttribute('data-index'), 10);
+                            if (!isNaN(idx)) this.selectOption(idx);
+                            break;
+                        }
+                        case 'validate-answer': {
+                            this.validateAnswer();
+                            break;
+                        }
+                        case 'next-question': {
+                            this.nextQuestion();
+                            break;
+                        }
+                        case 'quit-quiz': {
+                            this.quitQuiz();
+                            break;
+                        }
+                        case 'retry-quiz': {
+                            this.retryCurrentQuiz();
+                            break;
+                        }
+                    }
+                });
             }
 
             // --- GESTION DU LOCALSTORAGE ---
@@ -800,7 +878,7 @@
                 return {
                     quizzesCompleted: 0,
                     totalPointsOn20: 0,
-                    history: [] // { date, className, title, scoreOn20 }
+                    history: []
                 };
             }
 
@@ -814,7 +892,7 @@
             resetProgress() {
                 this.state.stats = { quizzesCompleted: 0, totalPointsOn20: 0, history: [] };
                 this.saveStats();
-                this.showToast('Tes statistiques ont été remises à zéro.', 'info');
+                this.showToast('Ton relevé de notes a été effacé.', 'info');
                 if (this.state.view === 'home') this.render();
             }
 
@@ -822,7 +900,7 @@
                 const count = this.state.stats.quizzesCompleted;
                 const avg = count > 0 ? (this.state.stats.totalPointsOn20 / count).toFixed(1).replace('.0', '') : '--';
                 document.getElementById('nav-avg-score').textContent = `${avg}/20`;
-                document.getElementById('nav-quiz-count').textContent = `${count} quiz`;
+                document.getElementById('nav-quiz-count').textContent = `${count} devoir${count > 1 ? 's' : ''}`;
             }
 
             // --- NOTIFICATIONS TOAST (SANS ALERT) ---
@@ -842,6 +920,39 @@
                     toast.style.transition = 'opacity 0.3s';
                     setTimeout(() => toast.remove(), 300);
                 }, 3200);
+            }
+
+            // --- UTILITAIRES QUIZ & CHRONO ---
+            shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            startTimer() {
+                this.stopTimer();
+                this.state.quiz.secondsElapsed = 0;
+                this.state.quiz.timerInterval = setInterval(() => {
+                    this.state.quiz.secondsElapsed++;
+                    const el = document.getElementById('quiz-timer-display');
+                    if (el) el.textContent = this.formatTime(this.state.quiz.secondsElapsed);
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.state.quiz && this.state.quiz.timerInterval) {
+                    clearInterval(this.state.quiz.timerInterval);
+                    this.state.quiz.timerInterval = null;
+                }
             }
 
             // --- NAVIGATION & FIL D'ARIANE ---
@@ -873,17 +984,17 @@
                 this.breadcrumbBar.classList.remove('hidden');
 
                 const crumbs = [
-                    { label: '<i class="fa-solid fa-house"></i> Accueil', action: "app.navigate('home')" }
+                    { label: '<i class="fa-solid fa-house pointer-events-none"></i> <span class="pointer-events-none">Accueil</span>', view: 'home' }
                 ];
 
                 if (['levels', 'class_mode', 'subject', 'lesson', 'quiz_config', 'quiz', 'results'].includes(this.state.view)) {
-                    crumbs.push({ label: 'Classes', action: "app.navigate('levels')" });
+                    crumbs.push({ label: '<span class="pointer-events-none">Classes</span>', view: 'levels' });
                 }
 
                 if (this.state.selectedClass && this.state.view !== 'levels') {
                     crumbs.push({
-                        label: `Classe de ${this.state.selectedClass.name}`,
-                        action: "app.navigate('class_mode')"
+                        label: `<span class="pointer-events-none">Classe de ${this.state.selectedClass.name}</span>`,
+                        view: 'class_mode'
                     });
                 }
 
@@ -891,26 +1002,26 @@
                     const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
                     if (subj) {
                         crumbs.push({
-                            label: subj.title,
-                            action: "app.navigate('subject')"
+                            label: `<span class="pointer-events-none">${subj.title}</span>`,
+                            view: 'subject'
                         });
                     }
                 }
 
                 if (this.state.view === 'lesson' && this.state.selectedChapterId) {
-                    crumbs.push({ label: 'Fiche de leçon', action: null });
+                    crumbs.push({ label: 'Fiche de leçon', view: null });
                 } else if (this.state.view === 'quiz_config') {
-                    crumbs.push({ label: 'Contrôle sur mesure', action: null });
+                    crumbs.push({ label: 'Contrôle sur mesure', view: null });
                 } else if (this.state.view === 'quiz') {
-                    crumbs.push({ label: 'Devoir en cours', action: null });
+                    crumbs.push({ label: 'Devoir en cours', view: null });
                 } else if (this.state.view === 'results') {
-                    crumbs.push({ label: 'Copie corrigée', action: null });
+                    crumbs.push({ label: 'Copie corrigée', view: null });
                 }
 
                 this.breadcrumbList.innerHTML = crumbs.map((c, idx) => {
                     const isLast = idx === crumbs.length - 1;
-                    const item = c.action && !isLast
-                        ? `<button onclick="${c.action}" class="hover:text-bic font-medium transition">${c.label}</button>`
+                    const item = c.view && !isLast
+                        ? `<button type="button" data-action="navigate" data-view="${c.view}" class="hover:text-bic font-medium transition">${c.label}</button>`
                         : `<span class="font-bold text-bic bg-blue-50 px-2 py-0.5 rounded border border-blue-200">${c.label}</span>`;
                     const sep = !isLast ? `<span class="text-slate-400 mx-1">/</span>` : '';
                     return item + sep;
@@ -958,11 +1069,11 @@
                                 Révise tes leçons sur des fiches claires, entraîne-toi matière par matière ou passe un <span class="surligneur font-semibold">examen blanc noté sur 20</span> comme en classe.
                             </p>
                             <div class="pt-2 flex flex-wrap items-center gap-4">
-                                <button onclick="app.navigate('levels')" class="bg-bic hover:bg-blue-800 text-white font-bold text-base px-6 py-3.5 rounded border-2 border-blue-900 shadow-sm transition flex items-center gap-2.5">
-                                    <i class="fa-solid fa-book-open"></i>
-                                    <span>Ouvrir mon cahier (Choisir ma classe)</span>
+                                <button type="button" data-action="navigate" data-view="levels" class="bg-bic hover:bg-blue-800 text-white font-bold text-base px-6 py-3.5 rounded border-2 border-blue-900 shadow-sm transition flex items-center gap-2.5">
+                                    <i class="fa-solid fa-book-open pointer-events-none"></i>
+                                    <span class="pointer-events-none">Ouvrir mon cahier (Choisir ma classe)</span>
                                 </button>
-                                <button onclick="document.getElementById('cycles-preview').scrollIntoView({behavior:'smooth'})" class="bg-paper hover:bg-slate-100 text-slate-800 font-semibold px-5 py-3.5 rounded border-2 border-slate-300 transition">
+                                <button type="button" data-action="scroll-cycles" class="bg-paper hover:bg-slate-100 text-slate-800 font-semibold px-5 py-3.5 rounded border-2 border-slate-300 transition">
                                     Voir les niveaux
                                 </button>
                             </div>
@@ -1006,11 +1117,11 @@
                     <section id="cycles-preview" class="space-y-4">
                         <div class="flex items-center justify-between border-b-2 border-slate-300 pb-2">
                             <h2 class="font-hand text-2xl sm:text-3xl text-slate-900">Les 3 cycles scolaires</h2>
-                            <button onclick="app.navigate('levels')" class="text-sm font-bold text-bic hover:underline">Toutes les classes →</button>
+                            <button type="button" data-action="navigate" data-view="levels" class="text-sm font-bold text-bic hover:underline">Toutes les classes →</button>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                             ${CURRICULUM_DATA.cycles.map(cycle => `
-                                <div onclick="app.navigate('levels')" class="bristol-card rounded-lg p-5 cursor-pointer flex flex-col justify-between">
+                                <div data-action="navigate" data-view="levels" role="button" tabindex="0" class="bristol-card rounded-lg p-5 cursor-pointer flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
                                             <span class="text-xs font-bold px-2.5 py-1 rounded border ${cycle.tabColor}">
@@ -1032,9 +1143,14 @@
                     <!-- Relevé de notes récent -->
                     ${history.length > 0 ? `
                     <section class="bg-white rounded-lg p-6 border-2 border-slate-300">
-                        <h3 class="font-hand text-2xl text-slate-900 mb-3 flex items-center gap-2 border-b border-slate-200 pb-2">
-                            <i class="fa-solid fa-list-check text-bic"></i> Mon relevé de notes récent
-                        </h3>
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+                            <h3 class="font-hand text-2xl text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-bic"></i> Mon relevé de notes récent
+                            </h3>
+                            <button type="button" data-action="reset-progress" class="text-xs font-bold text-slate-500 hover:text-correction underline">
+                                Réinitialiser
+                            </button>
+                        </div>
                         <div class="divide-y divide-slate-200">
                             ${history.slice(0, 5).map(h => `
                                 <div class="py-2.5 flex items-center justify-between gap-4">
@@ -1081,12 +1197,12 @@
                                 <!-- Grille des classes (fiches Bristol) -->
                                 <div class="p-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 bg-paper/50">
                                     ${cycle.classes.map(cls => `
-                                        <button onclick="app.selectClass('${cycle.id}', '${cls.id}')" class="bristol-card rounded-lg p-4 text-left flex flex-col justify-between group">
-                                            <div class="flex items-center justify-between w-full mb-2">
+                                        <button type="button" data-action="select-class" data-cycle-id="${cycle.id}" data-class-id="${cls.id}" class="bristol-card rounded-lg p-4 text-left flex flex-col justify-between group">
+                                            <div class="flex items-center justify-between w-full mb-2 pointer-events-none">
                                                 <span class="font-hand text-2xl sm:text-3xl text-bic group-hover:underline">${cls.name}</span>
                                                 <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:text-bic"></i>
                                             </div>
-                                            <div>
+                                            <div class="pointer-events-none">
                                                 <p class="text-xs font-semibold text-slate-700">${cls.fullName}</p>
                                                 <span class="inline-block mt-2 text-[11px] font-medium px-2 py-0.5 rounded ${cycle.badgeBg}">${cls.tag}</span>
                                             </div>
@@ -1102,7 +1218,9 @@
 
             selectClass(cycleId, classId) {
                 const cycle = CURRICULUM_DATA.cycles.find(c => c.id === cycleId);
+                if (!cycle) return;
                 const cls = cycle.classes.find(c => c.id === classId);
+                if (!cls) return;
                 this.navigate('class_mode', {
                     selectedCycle: cycle,
                     selectedClass: cls,
@@ -1117,6 +1235,10 @@
             renderClassMode() {
                 const cls = this.state.selectedClass;
                 const cycle = this.state.selectedCycle;
+                if (!cls || !cycle) {
+                    this.navigate('levels');
+                    return;
+                }
                 const subjectIds = CURRICULUM_DATA.subjectsByClass[cls.id] || [];
                 const subjects = subjectIds.map(id => ({ id, ...CURRICULUM_DATA.subjects[id] }));
 
@@ -1133,8 +1255,8 @@
                                 <h1 class="font-hand text-3xl text-slate-900 mt-0.5">${cls.fullName}</h1>
                             </div>
                         </div>
-                        <button onclick="app.navigate('levels')" class="self-start sm:self-center text-sm font-bold text-slate-700 hover:text-bic bg-paper border-2 border-slate-300 px-3.5 py-2 rounded transition">
-                            <i class="fa-solid fa-exchange-alt mr-1"></i> Changer de classe
+                        <button type="button" data-action="navigate" data-view="levels" class="self-start sm:self-center text-sm font-bold text-slate-700 hover:text-bic bg-paper border-2 border-slate-300 px-3.5 py-2 rounded transition">
+                            <i class="fa-solid fa-exchange-alt mr-1 pointer-events-none"></i> <span class="pointer-events-none">Changer de classe</span>
                         </button>
                     </div>
 
@@ -1160,8 +1282,8 @@
                                         <option value="20">20 questions</option>
                                     </select>
                                 </div>
-                                <button onclick="app.startGeneralQuiz()" class="bg-bic hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded border-2 border-blue-900 transition flex items-center justify-center gap-2 sm:mt-5">
-                                    <i class="fa-solid fa-play"></i> Commencer le devoir
+                                <button type="button" data-action="start-general-quiz" class="bg-bic hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded border-2 border-blue-900 transition flex items-center justify-center gap-2 sm:mt-5">
+                                    <i class="fa-solid fa-play pointer-events-none"></i> <span class="pointer-events-none">Commencer le devoir</span>
                                 </button>
                             </div>
                         </div>
@@ -1176,8 +1298,8 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             ${subjects.map(subj => `
-                                <div onclick="app.selectSubject('${subj.id}')" class="bristol-card rounded-lg p-5 cursor-pointer flex flex-col justify-between group">
-                                    <div>
+                                <button type="button" data-action="select-subject" data-subject-id="${subj.id}" class="bristol-card rounded-lg p-5 text-left cursor-pointer flex flex-col justify-between group">
+                                    <div class="w-full pointer-events-none">
                                         <div class="flex items-center justify-between mb-3">
                                             <div class="w-10 h-10 rounded bg-blue-50 border border-blue-200 text-bic flex items-center justify-center text-lg">
                                                 <i class="fa-solid ${subj.icon}"></i>
@@ -1189,11 +1311,11 @@
                                         <h3 class="font-hand text-2xl text-slate-900 group-hover:text-bic transition">${subj.title}</h3>
                                         <p class="text-sm text-slate-600 mt-1">${subj.desc}</p>
                                     </div>
-                                    <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-bic">
+                                    <div class="w-full mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-bic pointer-events-none">
                                         <span>Ouvrir la matière</span>
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </div>
-                                </div>
+                                </button>
                             `).join('')}
                         </div>
                     </section>
@@ -1202,6 +1324,7 @@
             }
 
             selectSubject(subjectId) {
+                if (!CURRICULUM_DATA.subjects[subjectId]) return;
                 this.navigate('subject', { selectedSubjectId: subjectId, selectedChapterId: null });
             }
 
@@ -1211,6 +1334,10 @@
             renderSubject() {
                 const cls = this.state.selectedClass;
                 const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+                if (!cls || !subj) {
+                    this.navigate('levels');
+                    return;
+                }
 
                 this.container.innerHTML = `
                 <div class="fade-in space-y-7">
@@ -1238,8 +1365,8 @@
 
                             <div class="space-y-3">
                                 ${subj.chapters.map((chap, index) => `
-                                    <div onclick="app.openLesson('${chap.id}')" class="bristol-card rounded-lg p-4 cursor-pointer group flex items-center justify-between gap-4">
-                                        <div class="flex items-start gap-3.5">
+                                    <button type="button" data-action="open-lesson" data-chapter-id="${chap.id}" class="w-full bristol-card rounded-lg p-4 text-left cursor-pointer group flex items-center justify-between gap-4">
+                                        <div class="flex items-start gap-3.5 pointer-events-none">
                                             <span class="w-8 h-8 rounded bg-paper border-2 border-slate-300 group-hover:border-bic group-hover:text-bic font-mono font-bold text-slate-700 flex items-center justify-center shrink-0">
                                                 ${index + 1}
                                             </span>
@@ -1248,10 +1375,10 @@
                                                 <p class="text-xs sm:text-sm text-slate-600 mt-1">${chap.summary}</p>
                                             </div>
                                         </div>
-                                        <span class="text-xs font-bold text-bic bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded shrink-0 group-hover:bg-bic group-hover:text-white transition">
+                                        <span class="text-xs font-bold text-bic bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded shrink-0 group-hover:bg-bic group-hover:text-white transition pointer-events-none">
                                             Lire <i class="fa-solid fa-chevron-right ml-1"></i>
                                         </span>
-                                    </div>
+                                    </button>
                                 `).join('')}
                             </div>
                         </div>
@@ -1269,8 +1396,8 @@
                                     <span class="text-xs font-bold uppercase text-bic"><i class="fa-solid fa-file-alt mr-1"></i> Contrôle global</span>
                                     <h3 class="font-hand text-2xl text-slate-900">Toute la matière (${subj.title})</h3>
                                     <p class="text-xs sm:text-sm text-slate-600">Évaluation portant sur tous les chapitres de ${cls.name}.</p>
-                                    <button onclick="app.startSubjectAllQuiz()" class="w-full bg-bic hover:bg-blue-800 text-white font-bold py-2.5 px-4 rounded border-2 border-blue-900 transition flex items-center justify-center gap-2">
-                                        <i class="fa-solid fa-play"></i> Lancer l'évaluation complète
+                                    <button type="button" data-action="start-subject-all-quiz" class="w-full bg-bic hover:bg-blue-800 text-white font-bold py-2.5 px-4 rounded border-2 border-blue-900 transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-play pointer-events-none"></i> <span class="pointer-events-none">Lancer l'évaluation complète</span>
                                     </button>
                                 </div>
 
@@ -1281,8 +1408,8 @@
                                     <span class="text-xs font-bold uppercase text-amber-800"><i class="fa-solid fa-sliders mr-1"></i> Au choix</span>
                                     <h3 class="font-hand text-2xl text-slate-900">Customiser mon évaluation</h3>
                                     <p class="text-xs sm:text-sm text-slate-600">Sélectionne les chapitres à réviser, la difficulté et le nombre de questions.</p>
-                                    <button onclick="app.navigate('quiz_config')" class="w-full bg-white hover:bg-amber-50 text-slate-900 border-2 border-slate-400 hover:border-bic font-bold py-2.5 px-4 rounded transition flex items-center justify-center gap-2">
-                                        <i class="fa-solid fa-sliders text-bic"></i> Personnaliser le contrôle
+                                    <button type="button" data-action="navigate" data-view="quiz_config" class="w-full bg-white hover:bg-amber-50 text-slate-900 border-2 border-slate-400 hover:border-bic font-bold py-2.5 px-4 rounded transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-sliders text-bic pointer-events-none"></i> <span class="pointer-events-none">Personnaliser le contrôle</span>
                                     </button>
                                 </div>
                             </div>
@@ -1303,10 +1430,26 @@
             renderLesson() {
                 const cls = this.state.selectedClass;
                 const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
-                const chap = subj.chapters.find(c => c.id === this.state.selectedChapterId);
+                const chap = subj ? subj.chapters.find(c => c.id === this.state.selectedChapterId) : null;
+                if (!cls || !subj || !chap) {
+                    this.navigate('subject');
+                    return;
+                }
 
                 this.container.innerHTML = `
-                <div class="fade-in max-w-4xl mx-auto">
+                <div class="fade-in max-w-4xl mx-auto space-y-4">
+                    <!-- Sélecteur rapide de chapitres de la matière -->
+                    ${subj.chapters.length > 1 ? `
+                    <div class="bg-white p-3 rounded-lg border-2 border-slate-300 flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase px-2">Chapitres :</span>
+                        ${subj.chapters.map((c, idx) => `
+                            <button type="button" data-action="open-lesson" data-chapter-id="${c.id}" class="text-xs font-bold px-3 py-1.5 rounded border transition ${c.id === chap.id ? 'bg-bic text-white border-bic' : 'bg-paper text-slate-700 border-slate-300 hover:border-bic'}">
+                                ${idx + 1}. ${c.title}
+                            </button>
+                        `).join('')}
+                    </div>
+                    ` : ''}
+
                     <!-- Feuille de cahier lignée avec marge rouge -->
                     <article class="cahier-sheet rounded-lg border-2 border-slate-300 shadow-sm overflow-hidden">
                         <!-- En-tête de la feuille -->
@@ -1367,11 +1510,11 @@
 
                         <!-- Pied de page : bouton d'entraînement -->
                         <div class="bg-paper px-6 py-4 border-t-2 border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <button onclick="app.navigate('subject')" class="text-sm font-bold text-slate-600 hover:text-bic">
+                            <button type="button" data-action="navigate" data-view="subject" class="text-sm font-bold text-slate-600 hover:text-bic">
                                 ← Retour aux leçons de ${subj.title}
                             </button>
-                            <button onclick="app.startChapterQuiz('${chap.id}')" class="w-full sm:w-auto bg-chalkboard hover:bg-emerald-800 text-white font-bold px-5 py-3 rounded border-2 border-emerald-950 transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-pen-to-square"></i> S'entraîner sur cette leçon (${chap.questions.length} questions)
+                            <button type="button" data-action="start-chapter-quiz" data-chapter-id="${chap.id}" class="w-full sm:w-auto bg-chalkboard hover:bg-emerald-800 text-white font-bold px-5 py-3 rounded border-2 border-emerald-950 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-pen-to-square pointer-events-none"></i> <span class="pointer-events-none">S'entraîner sur cette leçon (${chap.questions.length} questions)</span>
                             </button>
                         </div>
                     </article>
@@ -1385,6 +1528,10 @@
             renderQuizConfig() {
                 const cls = this.state.selectedClass;
                 const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+                if (!cls || !subj) {
+                    this.navigate('levels');
+                    return;
+                }
 
                 this.container.innerHTML = `
                 <div class="fade-in max-w-2xl mx-auto">
@@ -1399,7 +1546,7 @@
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <label class="font-bold text-sm text-slate-900">1. Chapitres au programme :</label>
-                                <button type="button" onclick="app.toggleAllChapters()" class="text-xs font-bold text-bic hover:underline">Tout cocher / décocher</button>
+                                <button type="button" data-action="toggle-all-chapters" class="text-xs font-bold text-bic hover:underline">Tout cocher / décocher</button>
                             </div>
                             <div class="space-y-2">
                                 ${subj.chapters.map(chap => `
@@ -1450,9 +1597,9 @@
 
                         <!-- Bouton Lancer -->
                         <div class="pt-4 border-t-2 border-slate-200 flex items-center justify-end gap-3">
-                            <button onclick="app.navigate('subject')" class="px-4 py-2.5 rounded text-sm font-bold text-slate-600 hover:bg-slate-100 transition">Annuler</button>
-                            <button onclick="app.startCustomQuiz()" class="bg-bic hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded border-2 border-blue-900 transition flex items-center gap-2">
-                                <i class="fa-solid fa-play"></i> Commencer le contrôle
+                            <button type="button" data-action="navigate" data-view="subject" class="px-4 py-2.5 rounded text-sm font-bold text-slate-600 hover:bg-slate-100 transition">Annuler</button>
+                            <button type="button" data-action="start-custom-quiz" class="bg-bic hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded border-2 border-blue-900 transition flex items-center gap-2">
+                                <i class="fa-solid fa-play pointer-events-none"></i> <span class="pointer-events-none">Commencer le contrôle</span>
                             </button>
                         </div>
                     </div>
@@ -1467,11 +1614,199 @@
             }
 
             // =========================================================================
+            // 7. LANCEMENT DES DIFFÉRENTS MODES DE QUIZ
+            // =========================================================================
+            launchQuiz({ title, mode, questions, timerEnabled = false }) {
+                if (!questions || questions.length === 0) {
+                    this.showToast('Aucune question disponible avec ces critères.', 'warning');
+                    return;
+                }
+
+                this.state.quiz = {
+                    title,
+                    mode,
+                    questions,
+                    currentIndex: 0,
+                    score: 0,
+                    selectedOption: null,
+                    userAnswers: [],
+                    answeredCurrent: false,
+                    timerEnabled,
+                    secondsElapsed: 0,
+                    timerInterval: null
+                };
+
+                this.navigate('quiz');
+                if (timerEnabled) {
+                    this.startTimer();
+                }
+            }
+
+            startGeneralQuiz() {
+                const cls = this.state.selectedClass;
+                if (!cls) return;
+                const countSelect = document.getElementById('general-q-count');
+                const desiredCount = countSelect ? parseInt(countSelect.value, 10) : 10;
+                const subjectIds = CURRICULUM_DATA.subjectsByClass[cls.id] || [];
+
+                let pool = [];
+                subjectIds.forEach(subId => {
+                    const subj = CURRICULUM_DATA.subjects[subId];
+                    if (subj) {
+                        subj.chapters.forEach(chap => {
+                            chap.questions.forEach(q => {
+                                pool.push({
+                                    ...q,
+                                    subjectTag: subj.title,
+                                    chapterTag: chap.title
+                                });
+                            });
+                        });
+                    }
+                });
+
+                const selectedQuestions = this.shuffleArray(pool).slice(0, desiredCount);
+                this.launchQuiz({
+                    title: `Devoir Surveillé Complet — ${cls.name}`,
+                    mode: 'general',
+                    questions: selectedQuestions,
+                    timerEnabled: true
+                });
+            }
+
+            startSubjectAllQuiz() {
+                const cls = this.state.selectedClass;
+                const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+                if (!cls || !subj) return;
+
+                let pool = [];
+                subj.chapters.forEach(chap => {
+                    chap.questions.forEach(q => {
+                        pool.push({
+                            ...q,
+                            subjectTag: subj.title,
+                            chapterTag: chap.title
+                        });
+                    });
+                });
+
+                this.launchQuiz({
+                    title: `Contrôle Global : ${subj.title} (${cls.name})`,
+                    mode: 'subject_all',
+                    questions: this.shuffleArray(pool),
+                    timerEnabled: false
+                });
+            }
+
+            startChapterQuiz(chapterId) {
+                const cls = this.state.selectedClass;
+                const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+                if (!cls || !subj) return;
+                const chap = subj.chapters.find(c => c.id === chapterId);
+                if (!chap) return;
+
+                const pool = chap.questions.map(q => ({
+                    ...q,
+                    subjectTag: subj.title,
+                    chapterTag: chap.title
+                }));
+
+                this.launchQuiz({
+                    title: `Interrogation : ${chap.title}`,
+                    mode: 'chapter',
+                    questions: this.shuffleArray(pool),
+                    timerEnabled: false
+                });
+            }
+
+            startCustomQuiz() {
+                const cls = this.state.selectedClass;
+                const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+                if (!cls || !subj) return;
+
+                const checkedBoxes = Array.from(document.querySelectorAll('input[name="custom-chap"]:checked'));
+                if (checkedBoxes.length === 0) {
+                    this.showToast('Coche au moins un chapitre pour lancer le contrôle !', 'warning');
+                    return;
+                }
+
+                const selectedChapIds = checkedBoxes.map(b => b.value);
+                const diffRadio = document.querySelector('input[name="custom-diff"]:checked');
+                const selectedDiff = diffRadio ? diffRadio.value : 'Tous';
+                const countSelect = document.getElementById('custom-count');
+                const desiredCount = countSelect ? parseInt(countSelect.value, 10) : 10;
+                const timerCheck = document.getElementById('custom-timer');
+                const timerEnabled = timerCheck ? timerCheck.checked : false;
+
+                let pool = [];
+                subj.chapters.forEach(chap => {
+                    if (selectedChapIds.includes(chap.id)) {
+                        chap.questions.forEach(q => {
+                            if (selectedDiff === 'Tous' || q.difficulty === selectedDiff) {
+                                pool.push({
+                                    ...q,
+                                    subjectTag: subj.title,
+                                    chapterTag: chap.title
+                                });
+                            }
+                        });
+                    }
+                });
+
+                if (pool.length === 0) {
+                    this.showToast(`Aucune question de niveau "${selectedDiff}" dans ces chapitres. Essaie "Tous".`, 'warning');
+                    return;
+                }
+
+                const selectedQuestions = this.shuffleArray(pool).slice(0, desiredCount);
+                this.launchQuiz({
+                    title: `Contrôle sur mesure : ${subj.title} (${cls.name})`,
+                    mode: 'subject_custom',
+                    questions: selectedQuestions,
+                    timerEnabled
+                });
+            }
+
+            quitQuiz() {
+                this.stopTimer();
+                if (this.state.selectedSubjectId) {
+                    this.navigate('subject');
+                } else {
+                    this.navigate('class_mode');
+                }
+            }
+
+            finishQuiz() {
+                this.stopTimer();
+                const qState = this.state.quiz;
+                const total = qState.questions.length;
+                const noteOn20 = Math.round(((qState.score / total) * 20) * 2) / 2;
+
+                // Enregistrement dans le relevé de notes
+                this.state.stats.quizzesCompleted += 1;
+                this.state.stats.totalPointsOn20 += noteOn20;
+                const today = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+                this.state.stats.history.unshift({
+                    date: today,
+                    className: this.state.selectedClass ? this.state.selectedClass.name : '',
+                    title: qState.title,
+                    scoreOn20: noteOn20
+                });
+                this.saveStats();
+
+                this.navigate('results');
+            }
+
+            // =========================================================================
             // 8. INTERFACE DE QUIZ INTERACTIVE (COPIE D'ÉLÈVE)
             // =========================================================================
             renderQuiz() {
                 const qState = this.state.quiz;
                 const currentQ = qState.questions[qState.currentIndex];
+                if (!currentQ) {
+                    this.goBack();
+                    return;
+                }
                 const total = qState.questions.length;
                 const progressPct = Math.round(((qState.currentIndex) / total) * 100);
 
@@ -1496,6 +1831,9 @@
                                 <span class="font-mono font-bold text-slate-800 bg-paper border border-slate-300 px-2.5 py-0.5 rounded text-xs">
                                     Question ${qState.currentIndex + 1} / ${total}
                                 </span>
+                                <button type="button" data-action="quit-quiz" class="text-xs font-bold text-slate-500 hover:text-correction border border-slate-300 px-2.5 py-0.5 rounded bg-paper transition">
+                                    Quitter
+                                </button>
                             </div>
                         </div>
                         <div class="w-full h-2 bg-slate-200 rounded overflow-hidden">
@@ -1523,14 +1861,21 @@
                             ${currentQ.options.map((opt, idx) => {
                                 const letters = ['A', 'B', 'C', 'D'];
                                 return `
-                                <button onclick="app.handleAnswer(${idx})" id="opt-btn-${idx}" class="w-full text-left p-3.5 rounded border-2 border-slate-300 hover:border-bic hover:bg-blue-50/40 transition flex items-center gap-3.5 group focus:outline-none">
-                                    <span class="w-8 h-8 rounded bg-paper border border-slate-300 group-hover:bg-bic group-hover:text-white group-hover:border-bic font-mono font-bold text-slate-800 flex items-center justify-center shrink-0 transition">
+                                <button type="button" data-action="select-option" data-index="${idx}" id="opt-btn-${idx}" class="w-full text-left p-3.5 rounded border-2 border-slate-300 hover:border-bic hover:bg-blue-50/40 transition flex items-center gap-3.5 group focus:outline-none">
+                                    <span class="w-8 h-8 rounded bg-paper border border-slate-300 group-hover:bg-bic group-hover:text-white group-hover:border-bic font-mono font-bold text-slate-800 flex items-center justify-center shrink-0 transition pointer-events-none">
                                         ${letters[idx]}
                                     </span>
-                                    <span class="font-medium text-base text-slate-800">${opt}</span>
+                                    <span class="font-medium text-base text-slate-800 pointer-events-none">${opt}</span>
                                 </button>
                                 `;
                             }).join('')}
+                        </div>
+
+                        <!-- Bouton Valider ma réponse -->
+                        <div id="quiz-validate-area" class="pt-2 flex justify-end">
+                            <button type="button" id="btn-validate-answer" data-action="validate-answer" disabled class="bg-slate-300 text-slate-500 font-bold px-6 py-3 rounded border-2 border-slate-300 cursor-not-allowed transition flex items-center gap-2">
+                                <i class="fa-solid fa-check pointer-events-none"></i> <span class="pointer-events-none">Valider ma réponse</span>
+                            </button>
                         </div>
 
                         <!-- Annotation de correction -->
@@ -1540,9 +1885,9 @@
 
                         <!-- Bouton Suivant -->
                         <div id="quiz-next-area" class="hidden pt-2 flex justify-end">
-                            <button onclick="app.nextQuestion()" class="bg-bic hover:bg-blue-800 text-white font-bold px-6 py-3 rounded border-2 border-blue-900 transition flex items-center gap-2">
-                                <span>${qState.currentIndex + 1 < total ? 'Question suivante' : 'Rendre ma copie (Voir ma note)'}</span>
-                                <i class="fa-solid fa-arrow-right"></i>
+                            <button type="button" data-action="next-question" class="bg-bic hover:bg-blue-800 text-white font-bold px-6 py-3 rounded border-2 border-blue-900 transition flex items-center gap-2">
+                                <span class="pointer-events-none">${qState.currentIndex + 1 < total ? 'Question suivante' : 'Rendre ma copie (Voir ma note)'}</span>
+                                <i class="fa-solid fa-arrow-right pointer-events-none"></i>
                             </button>
                         </div>
                     </div>
@@ -1550,9 +1895,37 @@
                 `;
             }
 
-            handleAnswer(selectedIndex) {
+            selectOption(selectedIndex) {
                 const qState = this.state.quiz;
                 if (qState.answeredCurrent) return;
+
+                qState.selectedOption = selectedIndex;
+                const currentQ = qState.questions[qState.currentIndex];
+
+                currentQ.options.forEach((_, idx) => {
+                    const btn = document.getElementById(`opt-btn-${idx}`);
+                    if (!btn) return;
+                    if (idx === selectedIndex) {
+                        btn.className = 'w-full text-left p-3.5 rounded border-2 border-bic bg-blue-50 transition flex items-center gap-3.5 group focus:outline-none';
+                        btn.querySelector('span').className = 'w-8 h-8 rounded bg-bic text-white font-mono font-bold flex items-center justify-center shrink-0 transition pointer-events-none';
+                    } else {
+                        btn.className = 'w-full text-left p-3.5 rounded border-2 border-slate-300 hover:border-bic hover:bg-blue-50/40 transition flex items-center gap-3.5 group focus:outline-none';
+                        btn.querySelector('span').className = 'w-8 h-8 rounded bg-paper border border-slate-300 group-hover:bg-bic group-hover:text-white group-hover:border-bic font-mono font-bold text-slate-800 flex items-center justify-center shrink-0 transition pointer-events-none';
+                    }
+                });
+
+                const valBtn = document.getElementById('btn-validate-answer');
+                if (valBtn) {
+                    valBtn.disabled = false;
+                    valBtn.className = 'bg-chalkboard hover:bg-emerald-800 text-white font-bold px-6 py-3 rounded border-2 border-emerald-950 cursor-pointer transition flex items-center gap-2';
+                }
+            }
+
+            validateAnswer() {
+                const qState = this.state.quiz;
+                if (qState.answeredCurrent || qState.selectedOption === null) return;
+
+                const selectedIndex = qState.selectedOption;
                 qState.answeredCurrent = true;
 
                 const currentQ = qState.questions[qState.currentIndex];
@@ -1565,18 +1938,23 @@
                     isCorrect
                 });
 
+                // Masquer le bouton Valider
+                const valArea = document.getElementById('quiz-validate-area');
+                if (valArea) valArea.classList.add('hidden');
+
                 // Mise à jour visuelle des boutons
                 currentQ.options.forEach((_, idx) => {
                     const btn = document.getElementById(`opt-btn-${idx}`);
+                    if (!btn) return;
                     btn.disabled = true;
                     btn.classList.remove('hover:border-bic', 'hover:bg-blue-50/40');
 
                     if (idx === currentQ.answer) {
                         btn.className = 'w-full text-left p-3.5 rounded border-2 border-chalkboard bg-emerald-50 flex items-center gap-3.5';
-                        btn.querySelector('span').className = 'w-8 h-8 rounded bg-chalkboard text-white font-mono font-bold flex items-center justify-center shrink-0';
+                        btn.querySelector('span').className = 'w-8 h-8 rounded bg-chalkboard text-white font-mono font-bold flex items-center justify-center shrink-0 pointer-events-none';
                     } else if (idx === selectedIndex && !isCorrect) {
                         btn.className = 'w-full text-left p-3.5 rounded border-2 border-correction bg-red-50 flex items-center gap-3.5';
-                        btn.querySelector('span').className = 'w-8 h-8 rounded bg-correction text-white font-mono font-bold flex items-center justify-center shrink-0';
+                        btn.querySelector('span').className = 'w-8 h-8 rounded bg-correction text-white font-mono font-bold flex items-center justify-center shrink-0 pointer-events-none';
                     } else {
                         btn.classList.add('opacity-55');
                     }
@@ -1610,6 +1988,7 @@
                 const qState = this.state.quiz;
                 if (qState.currentIndex + 1 < qState.questions.length) {
                     qState.currentIndex++;
+                    qState.selectedOption = null;
                     qState.answeredCurrent = false;
                     this.renderQuiz();
                 } else {
@@ -1643,7 +2022,7 @@
                     <div class="bg-white rounded-lg border-2 border-slate-300 p-6 sm:p-8 relative overflow-hidden">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b-2 border-slate-200 pb-6">
                             <div class="space-y-1">
-                                <span class="text-xs font-mono uppercase text-slate-500">Copie corrigée • ${this.state.selectedClass.name}</span>
+                                <span class="text-xs font-mono uppercase text-slate-500">Copie corrigée • ${this.state.selectedClass ? this.state.selectedClass.name : ''}</span>
                                 <h1 class="font-hand text-3xl text-bic">${qState.title}</h1>
                                 <div class="flex items-center gap-4 text-sm text-slate-600 pt-1">
                                     <span><strong>${qState.score}</strong> bonne${qState.score > 1 ? 's' : ''} réponse${qState.score > 1 ? 's' : ''} sur ${total}</span>
@@ -1669,16 +2048,16 @@
 
                         <!-- Boutons d'action -->
                         <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center gap-3">
-                            <button onclick="app.retryCurrentQuiz()" class="bg-bic hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded border-2 border-blue-900 transition flex items-center gap-2">
-                                <i class="fa-solid fa-rotate-right"></i> Refaire ce devoir
+                            <button type="button" data-action="retry-quiz" class="bg-bic hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded border-2 border-blue-900 transition flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-right pointer-events-none"></i> <span class="pointer-events-none">Recommencer ce devoir</span>
                             </button>
                             ${this.state.selectedSubjectId ? `
-                                <button onclick="app.navigate('subject')" class="bg-paper hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold px-5 py-2.5 rounded transition flex items-center gap-2">
-                                    <i class="fa-solid fa-book-open text-bic"></i> Revenir aux leçons
+                                <button type="button" data-action="navigate" data-view="subject" class="bg-paper hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold px-5 py-2.5 rounded transition flex items-center gap-2">
+                                    <i class="fa-solid fa-book-open text-bic pointer-events-none"></i> <span class="pointer-events-none">Retour aux leçons</span>
                                 </button>
                             ` : `
-                                <button onclick="app.navigate('class_mode')" class="bg-paper hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold px-5 py-2.5 rounded transition">
-                                    Retour à la classe de ${this.state.selectedClass.name}
+                                <button type="button" data-action="navigate" data-view="class_mode" class="bg-paper hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold px-5 py-2.5 rounded transition">
+                                    Retour à la classe de ${this.state.selectedClass ? this.state.selectedClass.name : ''}
                                 </button>
                             `}
                         </div>
