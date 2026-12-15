@@ -1,0 +1,1732 @@
+<title>Révis'Tout — Cahier de Révision du CP à la Terminale</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Patrick Hand (manuscrit) & Courier Prime (machine à écrire) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        hand: ['"Patrick Hand"', 'cursive'],
+                        mono: ['"Courier Prime"', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#fdfbf7',
+                        bic: '#1d4ed8',
+                        correction: '#dc2626',
+                        chalkboard: '#166534',
+                        highlighter: '#fef08a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Fond papier crème avec petits carreaux discrets façon cahier d'école */
+        body {
+            background-color: #fdfbf7;
+            background-image: 
+                linear-gradient(to right, rgba(29, 78, 216, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(29, 78, 216, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Feuille de cahier lignée avec marge rouge verticale */
+        .cahier-sheet {
+            background-color: #ffffff;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 31px,
+                #e2e8f0 32px
+            );
+            position: relative;
+        }
+        .cahier-margin {
+            border-left: 2px solid #ef4444;
+        }
+
+        /* Fiche Bristol classique */
+        .bristol-card {
+            background-color: #ffffff;
+            border: 2px solid #cbd5e1;
+            box-shadow: 3px 3px 0px #cbd5e1;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .bristol-card:hover {
+            transform: translate(-1px, -1px);
+            border-color: #1d4ed8;
+            box-shadow: 4px 4px 0px #1d4ed8;
+        }
+
+        /* Effet surligneur jaune scolaire */
+        .surligneur {
+            background: linear-gradient(180deg, transparent 45%, #fef08a 45%, #fef08a 92%, transparent 92%);
+            padding: 0 4px;
+        }
+
+        /* Animation simple d'apparition */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scrollbar sobre */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-highlighter selection:text-slate-900">
+
+    <!-- EN-TÊTE FAÇON COUVERTURE DE CAHIER / TABLEAU NOIR -->
+    <header class="bg-chalkboard text-white sticky top-0 z-40 border-b-4 border-amber-700 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Logo étiquette d'écolier -->
+            <button onclick="app.navigate('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="bg-white text-bic border-2 border-bic px-2.5 py-1 rounded shadow-sm transform -rotate-2 group-hover:rotate-0 transition-transform">
+                    <span class="font-hand font-bold text-xl tracking-wide">R'</span>
+                </div>
+                <div>
+                    <span class="font-hand text-2xl sm:text-3xl tracking-wide text-white">Révis'<span class="text-highlighter underline decoration-wavy decoration-1">Tout</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-xs bg-white/15 text-amber-100 px-2.5 py-0.5 rounded border border-white/25 font-sans">
+                        Cahier scolaire • CP → Terminale
+                    </span>
+                </div>
+            </button>
+
+            <!-- Indicateur de moyenne & bouton classes -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="hidden md:flex items-center gap-3 text-sm bg-white text-slate-800 px-3.5 py-1 rounded border-2 border-slate-300 shadow-sm">
+                    <div class="flex items-center gap-1.5 text-correction font-bold" title="Moyenne sur 20">
+                        <i class="fa-solid fa-pen-clip"></i>
+                        <span id="nav-avg-score" class="font-hand text-lg">--/20</span>
+                    </div>
+                    <span class="text-slate-300">|</span>
+                    <div class="flex items-center gap-1.5 text-bic font-semibold" title="Évaluations faites">
+                        <i class="fa-solid fa-check"></i>
+                        <span id="nav-quiz-count">0 devoir</span>
+                    </div>
+                </div>
+                <button onclick="app.navigate('levels')" class="bg-white hover:bg-amber-50 text-chalkboard font-bold text-sm px-4 py-2 rounded border-2 border-white shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-book"></i>
+                    <span class="hidden sm:inline">Ma classe</span>
+                    <span class="sm:hidden">Classes</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FIL D'ARIANE (ONGLETS DE CLASSEUR) -->
+    <div id="breadcrumb-bar" class="bg-white border-b-2 border-slate-200 hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <nav id="breadcrumb-list" class="flex items-center flex-wrap gap-1.5 text-sm text-slate-600">
+                <!-- Généré dynamiquement -->
+            </nav>
+            <button id="btn-back" onclick="app.goBack()" class="text-sm font-bold text-bic hover:underline flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 transition">
+                <i class="fa-solid fa-arrow-left"></i> Retour
+            </button>
+        </div>
+    </div>
+
+    <!-- CONTENEUR PRINCIPAL DES VUES -->
+    <main id="app-container" class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- Le contenu dynamique est injecté ici -->
+    </main>
+
+    <!-- BOÎTE DE MESSAGE PERSONNALISÉE -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- PIED DE PAGE -->
+    <footer class="bg-white border-t-2 border-slate-200 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+            <div class="flex items-center gap-2">
+                <span class="font-hand text-xl text-bic font-bold">Révis'Tout</span> — Cahier de révision conforme aux programmes scolaires français (Cycles 2, 3, 4 et Lycée).
+            </div>
+            <div>
+                <button onclick="app.resetProgress()" class="text-slate-500 hover:text-correction transition text-xs underline">
+                    Effacer mon relevé de notes
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIQUE ET BASE DE DONNÉES PÉDAGOGIQUE -->
+    <script>
+        /**
+         * BASE DE DONNÉES ÉDUCATIVE FRANÇAISE
+         * Structurée par Cycles -> Classes -> Matières -> Chapitres (Leçons + Questions)
+         */
+        const CURRICULUM_DATA = {
+            cycles: [
+                {
+                    id: 'primaire',
+                    name: 'École Primaire',
+                    subtitle: 'Cycles 2 et 3 • Lecture, écriture et calcul',
+                    tabColor: 'bg-emerald-100 text-chalkboard border-emerald-400',
+                    badgeBg: 'bg-emerald-50 text-chalkboard border border-emerald-300',
+                    headerBg: 'bg-chalkboard',
+                    icon: 'fa-pencil',
+                    classes: [
+                        { id: 'cp', name: 'CP', fullName: 'Cours Préparatoire', tag: 'Lecture & Calcul' },
+                        { id: 'ce1', name: 'CE1', fullName: 'Cours Élémentaire 1', tag: 'Bases solides' },
+                        { id: 'ce2', name: 'CE2', fullName: 'Cours Élémentaire 2', tag: 'Approfondissement' },
+                        { id: 'cm1', name: 'CM1', fullName: 'Cours Moyen 1', tag: 'Cycle 3' },
+                        { id: 'cm2', name: 'CM2', fullName: 'Cours Moyen 2', tag: 'Préparation 6ème' }
+                    ]
+                },
+                {
+                    id: 'college',
+                    name: 'Collège',
+                    subtitle: 'Cycles 3 et 4 • Préparation au Brevet (DNB)',
+                    tabColor: 'bg-blue-100 text-bic border-blue-400',
+                    badgeBg: 'bg-blue-50 text-bic border border-blue-300',
+                    headerBg: 'bg-bic',
+                    icon: 'fa-book-open',
+                    classes: [
+                        { id: '6eme', name: '6ème', fullName: 'Classe de Sixième', tag: 'Entrée au collège' },
+                        { id: '5eme', name: '5ème', fullName: 'Classe de Cinquième', tag: 'Cycle 4' },
+                        { id: '4eme', name: '4ème', fullName: 'Classe de Quatrième', tag: 'Cycle 4' },
+                        { id: '3eme', name: '3ème', fullName: 'Classe de Troisième', tag: 'Brevet des collèges' }
+                    ]
+                },
+                {
+                    id: 'lycee',
+                    name: 'Lycée',
+                    subtitle: 'Général & Technologique • Préparation au Baccalauréat',
+                    tabColor: 'bg-amber-100 text-amber-900 border-amber-400',
+                    badgeBg: 'bg-amber-50 text-amber-900 border border-amber-300',
+                    headerBg: 'bg-amber-800',
+                    icon: 'fa-graduation-cap',
+                    classes: [
+                        { id: '2nde', name: 'Seconde', fullName: 'Seconde Générale', tag: 'Tronc commun' },
+                        { id: '1ere', name: 'Première', fullName: 'Classe de Première', tag: 'Bac de Français' },
+                        { id: 'term', name: 'Terminale', fullName: 'Classe de Terminale', tag: 'Baccalauréat' }
+                    ]
+                }
+            ],
+
+            // Définition des matières disponibles par classe
+            subjectsByClass: {
+                cp: ['francais_prim', 'maths_prim', 'qlm'],
+                ce1: ['francais_prim', 'maths_prim', 'qlm'],
+                ce2: ['francais_prim', 'maths_prim', 'qlm', 'anglais_prim'],
+                cm1: ['francais_prim', 'maths_prim', 'histgeo_prim', 'sciences_prim', 'anglais_prim'],
+                cm2: ['francais_prim', 'maths_prim', 'histgeo_prim', 'sciences_prim', 'anglais_prim'],
+                '6eme': ['maths_col', 'francais_col', 'histgeo_col', 'svt_col', 'anglais_col'],
+                '5eme': ['maths_col', 'francais_col', 'histgeo_col', 'svt_col', 'physique_col', 'anglais_col'],
+                '4eme': ['maths_col', 'francais_col', 'histgeo_col', 'svt_col', 'physique_col', 'anglais_col'],
+                '3eme': ['maths_col', 'francais_col', 'histgeo_col', 'svt_col', 'physique_col', 'anglais_col'],
+                '2nde': ['maths_lyc', 'francais_lyc', 'histgeo_lyc', 'physique_lyc', 'svt_lyc', 'anglais_lyc'],
+                '1ere': ['maths_lyc', 'francais_lyc', 'histgeo_lyc', 'physique_lyc', 'svt_lyc', 'anglais_lyc'],
+                'term': ['philo_lyc', 'maths_lyc', 'histgeo_lyc', 'physique_lyc', 'svt_lyc', 'anglais_lyc']
+            },
+
+            // Contenu détaillé des matières (Fiches + Questions adaptées)
+            subjects: {
+                // --- PRIMAIRE ---
+                francais_prim: {
+                    title: 'Français',
+                    icon: 'fa-feather-pointed',
+                    color: 'rose',
+                    desc: 'Grammaire, conjugaison, orthographe et compréhension.',
+                    chapters: [
+                        {
+                            id: 'fp_1',
+                            title: 'Les classes de mots et le groupe nominal',
+                            summary: 'Apprendre à reconnaître le nom, le déterminant, l’adjectif qualificatif et le verbe dans une phrase.',
+                            keyPoints: [
+                                'Le nom désigne une personne, un animal, une chose ou une idée (ex: chat, table, joie).',
+                                'Le déterminant accompagne toujours le nom et indique son genre et son nombre (le, la, un, des, mon...).',
+                                'L’adjectif qualificatif apporte une précision sur le nom (un petit chien noir).'
+                            ],
+                            formula: 'Groupe Nominal minimal = Déterminant + Nom',
+                            example: 'Dans « Les grands arbres verts », « Les » est déterminant, « arbres » est le nom noyau, « grands » et « verts » sont des adjectifs.',
+                            questions: [
+                                { q: 'Dans la phrase « Le petit chat dort », quel mot est l’adjectif qualificatif ?', options: ['Le', 'petit', 'chat', 'dort'], answer: 1, difficulty: 'Facile', exp: '« petit » précise comment est le chat : c’est un adjectif qualificatif.' },
+                                { q: 'Quel mot est un déterminant dans « Mes cahiers sont neufs » ?', options: ['Mes', 'cahiers', 'sont', 'neufs'], answer: 0, difficulty: 'Facile', exp: '« Mes » est un déterminant possessif placé devant le nom « cahiers ».' },
+                                { q: 'Comment s’accorde l’adjectif qualificatif dans le groupe nominal ?', options: ['Toujours au singulier', 'En genre et en nombre avec le nom', 'Avec le verbe', 'Il est invariable'], answer: 1, difficulty: 'Moyen', exp: 'L’adjectif s’accorde en genre (masculin/féminin) et en nombre (singulier/pluriel) avec le nom qu’il qualifie.' }
+                            ]
+                        },
+                        {
+                            id: 'fp_2',
+                            title: 'Le présent de l’indicatif (1er et 2e groupes)',
+                            summary: 'Conjuguer correctement les verbes réguliers au présent pour exprimer une action qui se déroule maintenant.',
+                            keyPoints: [
+                                'Verbes en -ER (1er groupe) : terminaisons -e, -es, -e, -ons, -ez, -ent.',
+                                'Verbes en -IR comme finir (2e groupe) : terminaisons -is, -is, -it, -issons, -issez, -issent.',
+                                'Attention : avec « tu », on met presque toujours un -s à la fin du verbe !'
+                            ],
+                            formula: 'Chanter : je chante, tu chantes, il chante, nous chantons, vous chantez, ils chantent',
+                            example: 'Nous finissons nos devoirs avant de jouer.',
+                            questions: [
+                                { q: 'Quelle est la bonne orthographe : « Tu ... une pomme » (manger) ?', options: ['mange', 'manges', 'mangent', 'mangez'], answer: 1, difficulty: 'Facile', exp: 'Avec « tu », les verbes du 1er groupe prennent toujours -es : tu manges.' },
+                                { q: 'Conjugue « choisir » avec « nous » au présent :', options: ['nous choisisons', 'nous choisissons', 'nous choisons', 'nous choisissent'], answer: 1, difficulty: 'Moyen', exp: 'Les verbes du 2e groupe prennent -issons avec nous : nous choisissons.' },
+                                { q: 'Quelle terminaison prend « elles » avec le verbe « parler » au présent ?', options: ['-e', '-es', '-ons', '-ent'], answer: 3, difficulty: 'Facile', exp: 'À la 3e personne du pluriel, les verbes du 1er groupe se terminent par -ent (muet).' }
+                            ]
+                        }
+                    ]
+                },
+                maths_prim: {
+                    title: 'Mathématiques',
+                    icon: 'fa-calculator',
+                    color: 'indigo',
+                    desc: 'Numération, calcul mental, géométrie et mesures.',
+                    chapters: [
+                        {
+                            id: 'mp_1',
+                            title: 'Les tables de multiplication et le calcul posé',
+                            summary: 'Maîtriser le sens de la multiplication et calculer rapidement des produits.',
+                            keyPoints: [
+                                'Multiplier, c’est additionner plusieurs fois le même nombre (ex: 4 × 3 = 3 + 3 + 3 + 3 = 12).',
+                                'La multiplication est commutative : 6 × 7 = 7 × 6 = 42.',
+                                'Pour multiplier par 10, on ajoute un 0 à droite d’un nombre entier.'
+                            ],
+                            formula: 'a × b = b × a   |   n × 10 = n0',
+                            example: 'Un paquet contient 8 gâteaux. Dans 5 paquets, il y a 5 × 8 = 40 gâteaux.',
+                            questions: [
+                                { q: 'Combien font 7 × 8 ?', options: ['54', '56', '63', '48'], answer: 1, difficulty: 'Moyen', exp: '7 × 8 = 56. Astuce : 5, 6, 7, 8 -> 56 = 7 × 8 !' },
+                                { q: 'Quel est le résultat de 34 × 10 ?', options: ['340', '304', '3400', '44'], answer: 0, difficulty: 'Facile', exp: 'Multiplier un nombre entier par 10 revient à ajouter un zéro à sa droite : 340.' },
+                                { q: 'Léa achète 4 boîtes de 6 œufs. Combien a-t-elle d’œufs en tout ?', options: ['10', '20', '24', '28'], answer: 2, difficulty: 'Facile', exp: '4 × 6 = 24 œufs.' }
+                            ]
+                        },
+                        {
+                            id: 'mp_2',
+                            title: 'Les figures géométriques planes',
+                            summary: 'Identifier le carré, le rectangle et le triangle rectangle grâce à leurs propriétés.',
+                            keyPoints: [
+                                'Le carré a 4 côtés de même longueur et 4 angles droits.',
+                                'Le rectangle a ses côtés opposés de même longueur et 4 angles droits.',
+                                'Un triangle rectangle possède un angle droit (90°), vérifiable avec une équerre.'
+                            ],
+                            formula: 'Périmètre du carré = 4 × côté',
+                            example: 'Un carré de 5 cm de côté a un périmètre de 4 × 5 = 20 cm.',
+                            questions: [
+                                { q: 'Combien d’angles droits possède un rectangle ?', options: ['2', '3', '4', '0'], answer: 2, difficulty: 'Facile', exp: 'Un rectangle possède 4 angles droits (comme le carré).' },
+                                { q: 'Quel instrument utilise-t-on pour vérifier un angle droit ?', options: ['Un compas', 'Une équerre', 'Un rapporteur', 'Une règle graduée'], answer: 1, difficulty: 'Facile', exp: 'L’équerre permet de tracer et vérifier les angles droits.' },
+                                { q: 'Quel est le périmètre d’un carré dont chaque côté mesure 6 cm ?', options: ['12 cm', '18 cm', '24 cm', '36 cm'], answer: 2, difficulty: 'Moyen', exp: 'Périmètre = 4 × 6 cm = 24 cm.' }
+                            ]
+                        }
+                    ]
+                },
+                qlm: {
+                    title: 'Questionner le monde',
+                    icon: 'fa-seedling',
+                    color: 'emerald',
+                    desc: 'Le temps, l’espace, le vivant et la matière (CP-CE2).',
+                    chapters: [
+                        {
+                            id: 'qlm_1',
+                            title: 'Les états de l’eau et le cycle de l’eau',
+                            summary: 'Comprendre sous quelles formes se trouve l’eau sur Terre et comment elle change d’état.',
+                            keyPoints: [
+                                'L’eau existe sous 3 états : liquide (pluie, rivière), solide (glace, neige) et gazeux (vapeur d’eau invisible).',
+                                'À 0 °C, l’eau liquide gèle et devient solide (solidification).',
+                                'À 100 °C, l’eau bout et se transforme en vapeur (vaporisation).'
+                            ],
+                            formula: 'Glace (solide) ⇄ Eau (liquide) ⇄ Vapeur (gaz)',
+                            example: 'Les nuages sont formés de minuscules gouttelettes d’eau liquide ou de cristaux de glace.',
+                            questions: [
+                                { q: 'À quelle température l’eau pure se transforme-t-elle en glace ?', options: ['100 °C', '50 °C', '0 °C', '-10 °C'], answer: 2, difficulty: 'Facile', exp: 'L’eau pure gèle (solidification) à 0 °C.' },
+                                { q: 'Sous quel état est la neige ?', options: ['Liquide', 'Solide', 'Gazeux', 'Plastique'], answer: 1, difficulty: 'Facile', exp: 'La neige est de l’eau à l’état solide.' }
+                            ]
+                        }
+                    ]
+                },
+                histgeo_prim: {
+                    title: 'Histoire & Géographie',
+                    icon: 'fa-earth-europe',
+                    color: 'amber',
+                    desc: 'Les grandes périodes historiques et le territoire français (CM1-CM2).',
+                    chapters: [
+                        {
+                            id: 'hgp_1',
+                            title: 'Les grandes périodes de l’Histoire',
+                            summary: 'Se repérer sur la frise chronologique de la Préhistoire à nos jours.',
+                            keyPoints: [
+                                'Préhistoire : de l’apparition de l’Homme jusqu’à l’invention de l’écriture (-3300).',
+                                'Antiquité : de -3300 à la chute de l’Empire romain d’Occident en 476.',
+                                'Moyen Âge : de 476 à 1492 (découverte de l’Amérique par Christophe Colomb).',
+                                'Temps Modernes (1492 - 1789) puis Époque Contemporaine (1789 à aujourd’hui).'
+                            ],
+                            formula: 'Préhistoire → Antiquité → Moyen Âge → Temps Modernes → Époque Contemporaine',
+                            example: 'La Révolution française en 1789 marque le début de l’Époque Contemporaine.',
+                            questions: [
+                                { q: 'Quel événement marque le passage de la Préhistoire à l’Antiquité ?', options: ['La découverte du feu', 'L’invention de l’écriture', 'La Révolution française', 'La construction des châteaux forts'], answer: 1, difficulty: 'Moyen', exp: 'L’invention de l’écriture vers -3300 marque le début de l’Histoire et de l’Antiquité.' },
+                                { q: 'En quelle année a eu lieu la Révolution française ?', options: ['1492', '1515', '1789', '1914'], answer: 2, difficulty: 'Facile', exp: '1789 est l’année de la prise de la Bastille et de la Révolution française.' }
+                            ]
+                        }
+                    ]
+                },
+                sciences_prim: {
+                    title: 'Sciences et Technologie',
+                    icon: 'fa-flask',
+                    color: 'cyan',
+                    desc: 'Le vivant, l’énergie, la Terre et les objets techniques.',
+                    chapters: [
+                        {
+                            id: 'sp_1',
+                            title: 'Le système solaire et la Terre',
+                            summary: 'Découvrir les planètes du système solaire et les mouvements de la Terre.',
+                            keyPoints: [
+                                'Le système solaire compte 8 planètes qui tournent autour du Soleil (une étoile).',
+                                'Ordre depuis le Soleil : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune.',
+                                'La Terre tourne sur elle-même en 24h (alternance jour/nuit) et autour du Soleil en 365,25 jours (les saisons).'
+                            ],
+                            formula: 'Rotation = 24 heures (jour/nuit)  |  Révolution = 1 an',
+                            example: 'Jupiter est la plus grande planète du système solaire.',
+                            questions: [
+                                { q: 'Combien de planètes tournent autour du Soleil dans notre système solaire ?', options: ['7', '8', '9', '12'], answer: 1, difficulty: 'Facile', exp: 'Il y a 8 planètes (Pluton est classée planète naine depuis 2006).' },
+                                { q: 'Qu’est-ce qui explique l’alternance du jour et de la nuit sur Terre ?', options: ['La Terre tourne autour du Soleil', 'La Lune cache le Soleil', 'La Terre tourne sur elle-même en 24h', 'Les nuages'], answer: 2, difficulty: 'Moyen', exp: 'C’est la rotation de la Terre sur elle-même en 24 heures qui crée le jour et la nuit.' }
+                            ]
+                        }
+                    ]
+                },
+                anglais_prim: {
+                    title: 'Anglais',
+                    icon: 'fa-language',
+                    color: 'sky',
+                    desc: 'Vocabulaire de base, salutations et nombres.',
+                    chapters: [
+                        {
+                            id: 'ap_1',
+                            title: 'Se présenter et les couleurs',
+                            summary: 'Apprendre à dire son nom, son âge et nommer les couleurs en anglais.',
+                            keyPoints: [
+                                'Hello / Hi = Bonjour / Salut. What is your name? = Comment t’appelles-tu ?',
+                                'My name is... = Je m’appelle... I am ten years old = J’ai dix ans.',
+                                'Couleurs : Red (rouge), Blue (bleu), Green (vert), Yellow (jaune), Black (noir), White (blanc).'
+                            ],
+                            formula: 'I am + [âge] + years old',
+                            example: 'Hello! My name is Lucas and my favourite colour is blue.',
+                            questions: [
+                                { q: 'Comment dit-on « vert » en anglais ?', options: ['Yellow', 'Green', 'Blue', 'Purple'], answer: 1, difficulty: 'Facile', exp: 'Green signifie vert en anglais.' },
+                                { q: 'Que signifie « How old are you? » ?', options: ['Où habites-tu ?', 'Comment vas-tu ?', 'Quel âge as-tu ?', 'Comment t’appelles-tu ?'], answer: 2, difficulty: 'Facile', exp: '« How old are you? » demande l’âge de la personne.' }
+                            ]
+                        }
+                    ]
+                },
+
+                // --- COLLÈGE ---
+                maths_col: {
+                    title: 'Mathématiques',
+                    icon: 'fa-square-root-variable',
+                    color: 'indigo',
+                    desc: 'Nombres et calculs, géométrie, fonctions et probabilités.',
+                    chapters: [
+                        {
+                            id: 'mc_1',
+                            title: 'Le théorème de Pythagore',
+                            summary: 'Calculer la longueur d’un côté dans un triangle rectangle ou démontrer qu’un triangle est rectangle.',
+                            keyPoints: [
+                                'Le théorème de Pythagore ne s’applique QUE dans un triangle rectangle.',
+                                'L’hypoténuse est le côté le plus long du triangle rectangle, situé en face de l’angle droit.',
+                                'Si ABC est rectangle en A, alors le carré de l’hypoténuse est égal à la somme des carrés des deux autres côtés.'
+                            ],
+                            formula: 'BC² = AB² + AC²  (si ABC est rectangle en A)',
+                            example: 'Si AB = 3 cm et AC = 4 cm, alors BC² = 3² + 4² = 9 + 16 = 25, donc BC = √25 = 5 cm.',
+                            questions: [
+                                { q: 'Dans un triangle ABC rectangle en A, quel côté est l’hypoténuse ?', options: ['[AB]', '[AC]', '[BC]', 'Cela dépend des mesures'], answer: 2, difficulty: 'Facile', exp: 'L’hypoténuse est le côté opposé à l’angle droit A, donc [BC].' },
+                                { q: 'Soit DEF rectangle en D avec DE = 6 cm et DF = 8 cm. Quelle est la longueur EF ?', options: ['10 cm', '14 cm', '100 cm', '7 cm'], answer: 0, difficulty: 'Moyen', exp: 'EF² = 6² + 8² = 36 + 64 = 100. Donc EF = √100 = 10 cm.' },
+                                { q: 'Un triangle a pour côtés 5 cm, 12 cm et 13 cm. Est-il rectangle ?', options: ['Oui', 'Non', 'On ne peut pas savoir'], answer: 0, difficulty: 'Difficile', exp: '13² = 169 et 5² + 12² = 25 + 144 = 169. D’après la réciproque de Pythagore, il est rectangle.' }
+                            ]
+                        },
+                        {
+                            id: 'mc_2',
+                            title: 'Calcul littéral et développement',
+                            summary: 'Manipuler des expressions avec des lettres (x), réduire et développer avec la distributivité.',
+                            keyPoints: [
+                                'On peut additionner ou soustraire uniquement les termes de même nature (les x² ensemble, les x ensemble, les nombres ensemble).',
+                                'Simple distributivité : k(a + b) = ka + kb.',
+                                'Double distributivité : (a + b)(c + d) = ac + ad + bc + bd.'
+                            ],
+                            formula: 'k(a + b) = ka + kb   |   (a + b)(a - b) = a² - b²',
+                            example: '3(2x + 5) = 3 × 2x + 3 × 5 = 6x + 15.',
+                            questions: [
+                                { q: 'Développe l’expression : 4(x + 3)', options: ['4x + 3', '4x + 12', '7x', 'x + 12'], answer: 1, difficulty: 'Facile', exp: 'On distribue le 4 : 4 × x + 4 × 3 = 4x + 12.' },
+                                { q: 'Réduis l’expression : 5x + 3 - 2x + 7', options: ['7x + 10', '3x + 10', '3x - 4', '13x'], answer: 1, difficulty: 'Moyen', exp: '(5x - 2x) + (3 + 7) = 3x + 10.' },
+                                { q: 'Développe (x + 5)(x - 5) :', options: ['x² - 25', 'x² + 25', 'x² - 10x - 25', '2x - 25'], answer: 0, difficulty: 'Difficile', exp: 'Identité remarquable (a + b)(a - b) = a² - b² = x² - 25.' }
+                            ]
+                        }
+                    ]
+                },
+                francais_col: {
+                    title: 'Français',
+                    icon: 'fa-book-open',
+                    color: 'rose',
+                    desc: 'Analyse grammaticale, figures de style et histoire littéraire (Brevet).',
+                    chapters: [
+                        {
+                            id: 'fc_1',
+                            title: 'Les principales figures de style',
+                            summary: 'Identifier et analyser les procédés d’écriture utilisés par les auteurs pour enrichir un texte.',
+                            keyPoints: [
+                                'Comparaison : rapproche deux éléments à l’aide d’un outil de comparaison (comme, tel, semblable à...).',
+                                'Métaphore : rapproche deux éléments SANS outil de comparaison (comparaison implicite).',
+                                'Personnification : attribue des caractéristiques humaines à un objet, un animal ou une idée.',
+                                'Hyperbole : exagération forte pour frapper l’esprit (ex: mourir de soif).'
+                            ],
+                            formula: 'Comparaison = Comparé + Outil + Comparant  |  Métaphore = Comparé + Comparant',
+                            example: '« Cette faucille d’or dans le champ des étoiles » (Victor Hugo) est une métaphore de la lune.',
+                            questions: [
+                                { q: 'Quelle figure de style reconnaît-on dans : « Il est fort comme un lion » ?', options: ['Une métaphore', 'Une comparaison', 'Une antithèse', 'Une litote'], answer: 1, difficulty: 'Facile', exp: 'La présence du mot outil « comme » indique une comparaison.' },
+                                { q: '« Le vent hurlait de colère dans les arbres. » De quelle figure s’agit-il ?', options: ['Personnification', 'Oxymore', 'Anaphore', 'Euphémisme'], answer: 0, difficulty: 'Moyen', exp: 'On attribue un comportement humain (hurler de colère) au vent : c’est une personnification.' },
+                                { q: 'Quelle figure rapproche deux mots de sens contraire côte à côte (ex: « un silence assourdissant ») ?', options: ['Une anaphore', 'Un oxymore', 'Une périphrase', 'Une allégorie'], answer: 1, difficulty: 'Difficile', exp: 'Un oxymore unit directement deux termes opposés dans un même groupe de mots.' }
+                            ]
+                        }
+                    ]
+                },
+                histgeo_col: {
+                    title: 'Histoire-Géo & EMC',
+                    icon: 'fa-landmark',
+                    color: 'amber',
+                    desc: 'Repères historiques, dynamiques territoriales et citoyenneté.',
+                    chapters: [
+                        {
+                            id: 'hgc_1',
+                            title: 'La Première Guerre mondiale (1914-1918)',
+                            summary: 'Comprendre les causes, les phases de la guerre totale et le bilan humain de la Grande Guerre.',
+                            keyPoints: [
+                                'Déclenchement : assassinat de l’archiduc François-Ferdinand à Sarajevo (28 juin 1914) et jeu des alliances.',
+                                'Trois phases : guerre de mouvement (1914), guerre de position/tranchées (1915-1917, bataille de Verdun en 1916), reprise du mouvement (1918).',
+                                'Armistice signé le 11 novembre 1918. Bilan : environ 10 millions de morts et des millions de blessés (« gueules cassées »).'
+                            ],
+                            formula: '1914-1918 : Triple Entente (France, R-U, Russie) vs Triplice (Allemagne, Autriche-Hongrie)',
+                            example: 'La bataille de Verdun (février-décembre 1916) symbolise l’enfer des tranchées.',
+                            questions: [
+                                { q: 'À quelle date l’armistice mettant fin aux combats de la Première Guerre mondiale est-il signé ?', options: ['8 mai 1945', '11 novembre 1918', '14 juillet 1914', '28 juin 1919'], answer: 1, difficulty: 'Facile', exp: 'L’armistice est signé le 11 novembre 1918 à Rethondes.' },
+                                { q: 'Comment appelle-t-on la phase de la guerre entre 1915 et 1917 où les soldats s’enterrent ?', options: ['La guerre éclair', 'La guerre de position (tranchées)', 'La guerre froide', 'La guerre de mouvement'], answer: 1, difficulty: 'Facile', exp: 'Le front se stabilise : c’est la guerre de position dans les tranchées.' }
+                            ]
+                        }
+                    ]
+                },
+                svt_col: {
+                    title: 'SVT',
+                    icon: 'fa-dna',
+                    color: 'emerald',
+                    desc: 'La planète Terre, le vivant et le corps humain.',
+                    chapters: [
+                        {
+                            id: 'svtc_1',
+                            title: 'La cellule, unité du vivant',
+                            summary: 'Découvrir la structure commune à tous les êtres vivants.',
+                            keyPoints: [
+                                'Tous les êtres vivants sont constitués d’une ou plusieurs cellules.',
+                                'Une cellule animale possède une membrane plasmique, un cytoplasme et un noyau (contenant l’ADN).',
+                                'Les cellules végétales possèdent en plus une paroi rigide et souvent des chloroplastes (photosynthèse).'
+                            ],
+                            formula: 'Cellule = Membrane + Cytoplasme + Noyau',
+                            example: 'Une bactérie est un être unicellulaire ; l’être humain est pluricellulaire.',
+                            questions: [
+                                { q: 'Quel élément se trouve au centre de la cellule et contient l’information génétique ?', options: ['La membrane', 'Le noyau', 'La paroi', 'La vacuole'], answer: 1, difficulty: 'Facile', exp: 'Le noyau renferme les chromosomes (ADN) de la cellule.' },
+                                { q: 'Quel instrument permet d’observer des cellules ?', options: ['Une loupe à main', 'Un télescope', 'Un microscope optique', 'Une jumelle'], answer: 2, difficulty: 'Facile', exp: 'Les cellules sont microscopiques (quelques micromètres) et nécessitent un microscope.' }
+                            ]
+                        }
+                    ]
+                },
+                physique_col: {
+                    title: 'Physique-Chimie',
+                    icon: 'fa-atom',
+                    color: 'cyan',
+                    desc: 'Matière, mouvements, énergie et circuits électriques.',
+                    chapters: [
+                        {
+                            id: 'pcc_1',
+                            title: 'La loi d’Ohm et les circuits électriques',
+                            summary: 'Relier la tension électrique, l’intensité du courant et la résistance d’un dipôle.',
+                            keyPoints: [
+                                'La tension U s’exprime en Volts (V) et se mesure avec un voltmètre branché en dérivation.',
+                                'L’intensité I s’exprime en Ampères (A) et se mesure avec un ampèremètre branché en série.',
+                                'La loi d’Ohm s’applique aux conducteurs ohmiques (résistances) : U = R × I.'
+                            ],
+                            formula: 'U = R × I   (U en Volts, R en Ohms Ω, I en Ampères)',
+                            example: 'Si R = 100 Ω et I = 0,2 A, alors U = 100 × 0,2 = 20 V.',
+                            questions: [
+                                { q: 'Quelle est l’unité de la résistance électrique ?', options: ['Le Volt (V)', 'L’Ampère (A)', 'L’Ohm (Ω)', 'Le Watt (W)'], answer: 2, difficulty: 'Facile', exp: 'La résistance se mesure en Ohms (symbole Ω).' },
+                                { q: 'D’après la loi d’Ohm, quelle est la tension aux bornes d’une résistance de 50 Ω traversée par un courant de 0,1 A ?', options: ['5 V', '500 V', '0,5 V', '50,1 V'], answer: 0, difficulty: 'Moyen', exp: 'U = R × I = 50 × 0,1 = 5 Volts.' }
+                            ]
+                        }
+                    ]
+                },
+                anglais_col: {
+                    title: 'Anglais',
+                    icon: 'fa-earth-americas',
+                    color: 'sky',
+                    desc: 'Temps grammaticaux, modaux et compréhension culturelle.',
+                    chapters: [
+                        {
+                            id: 'ac_1',
+                            title: 'Prétérit simple vs Present Perfect',
+                            summary: 'Savoir exprimer des actions passées datées ou liées au présent.',
+                            keyPoints: [
+                                'Prétérit simple : action passée, terminée et datée (yesterday, in 2010, ago). Verbes réguliers en -ED.',
+                                'Present Perfect (have/has + participe passé) : bilan dans le présent ou expérience de vie sans date précise (ever, never, already, since, for).'
+                            ],
+                            formula: 'Prétérit : Sujet + V-ed  |  Present Perfect : Sujet + have/has + Participe Passé',
+                            example: 'I visited London last year. (daté) / I have already visited London. (bilan)',
+                            questions: [
+                                { q: 'Complète : « Yesterday, we ... to the cinema. »', options: ['go', 'have gone', 'went', 'going'], answer: 2, difficulty: 'Facile', exp: '« Yesterday » indique un moment passé révolu : on utilise le prétérit (went).' },
+                                { q: 'Quel auxiliaire utilise-t-on pour former le Present Perfect à la 3e personne du singulier ?', options: ['do', 'does', 'has', 'had'], answer: 2, difficulty: 'Moyen', exp: 'À la 3e personne (he/she/it), on utilise « has » + participe passé.' }
+                            ]
+                        }
+                    ]
+                },
+
+                // --- LYCÉE ---
+                maths_lyc: {
+                    title: 'Mathématiques',
+                    icon: 'fa-infinity',
+                    color: 'indigo',
+                    desc: 'Analyse, dérivation, suites numériques, vecteurs et probabilités.',
+                    chapters: [
+                        {
+                            id: 'ml_1',
+                            title: 'Second degré et fonctions dérivées',
+                            summary: 'Résoudre une équation du second degré avec le discriminant et étudier les variations d’une fonction.',
+                            keyPoints: [
+                                'Pour ax² + bx + c = 0 (avec a ≠ 0), le discriminant vaut Δ = b² - 4ac.',
+                                'Si Δ > 0, il y a deux racines réelles distinctes : x₁ = (-b - √Δ)/(2a) et x₂ = (-b + √Δ)/(2a).',
+                                'Le signe de la dérivée f’(x) donne le sens de variation de f : si f’(x) > 0 sur un intervalle, f est strictement croissante.'
+                            ],
+                            formula: 'Δ = b² - 4ac   |   (xⁿ)’ = n·xⁿ⁻¹',
+                            example: 'La dérivée de f(x) = 3x² - 4x + 7 est f’(x) = 6x - 4.',
+                            questions: [
+                                { q: 'Quel est le discriminant Δ de l’équation x² - 5x + 6 = 0 ?', options: ['1', '25', '-1', '49'], answer: 0, difficulty: 'Moyen', exp: 'Δ = b² - 4ac = (-5)² - 4(1)(6) = 25 - 24 = 1.' },
+                                { q: 'Quelle est la fonction dérivée de f(x) = 4x³ + 2x - 9 ?', options: ['12x² + 2', '4x² + 2', '12x² - 9', '7x² + 2'], answer: 0, difficulty: 'Facile', exp: 'La dérivée de x³ est 3x², donc 4 × 3x² = 12x². La dérivée de 2x est 2 et celle de -9 est 0.' },
+                                { q: 'Si Δ < 0 pour un polynôme du second degré, combien a-t-il de racines réelles ?', options: ['Aucune', 'Une seule', 'Deux', 'Une infinité'], answer: 0, difficulty: 'Facile', exp: 'Lorsque Δ < 0, l’équation ax² + bx + c = 0 n’admet aucune solution réelle.' }
+                            ]
+                        }
+                    ]
+                },
+                philo_lyc: {
+                    title: 'Philosophie',
+                    icon: 'fa-brain',
+                    color: 'purple',
+                    desc: 'Notions au programme du Bac, repères conceptuels et méthodologie.',
+                    chapters: [
+                        {
+                            id: 'ph_1',
+                            title: 'La liberté et le déterminisme',
+                            summary: 'Interroger la possibilité du libre arbitre face aux contraintes naturelles, sociales et inconscientes.',
+                            keyPoints: [
+                                'Libre arbitre (Descartes) : pouvoir de choisir par soi-même sans être contraint par une cause extérieure.',
+                                'Déterminisme (Spinoza) : tout phénomène est le produit nécessaire de causes antérieures. « Les hommes se croient libres parce qu’ils sont conscients de leurs actions et ignorants des causes qui les déterminent. »',
+                                'Existentialisme (Sartre) : « L’existence précède l’essence », l’homme est condamné à être libre et responsable de ses actes.'
+                            ],
+                            formula: 'Liberté ≠ Faire tout ce que l’on veut (licence), mais obéir à la loi qu’on s’est prescrite (Rousseau).',
+                            example: 'Selon Kant, la liberté morale consiste à agir par devoir selon la raison plutôt que sous l’emprise de ses pulsions.',
+                            questions: [
+                                { q: 'Quel philosophe affirme que l’illusion du libre arbitre vient de l’ignorance des causes qui nous déterminent ?', options: ['René Descartes', 'Baruch Spinoza', 'Jean-Paul Sartre', 'Platon'], answer: 1, difficulty: 'Moyen', exp: 'C’est une thèse célèbre de Spinoza dans l’Éthique.' },
+                                { q: 'Que signifie la formule de Jean-Paul Sartre : « L’existence précède l’essence » ?', options: ['L’homme naît avec un destin déjà écrit', 'L’homme existe d’abord et se définit ensuite par ses choix libres', 'La nature humaine est immuable', 'L’esprit existe avant le corps'], answer: 1, difficulty: 'Difficile', exp: 'Pour Sartre, il n’y a pas de nature humaine prédéfinie : l’homme se construit librement par ses actes.' }
+                            ]
+                        }
+                    ]
+                },
+                francais_lyc: {
+                    title: 'Français (Bac)',
+                    icon: 'fa-scroll',
+                    color: 'rose',
+                    desc: 'Objets d’étude (Poésie, Roman, Théâtre, Littérature d’idées) et commentaire.',
+                    chapters: [
+                        {
+                            id: 'fl_1',
+                            title: 'La poésie du XIXe au XXIe siècle',
+                            summary: 'Comprendre la versification classique et l’évolution vers le vers libre et le poème en prose.',
+                            keyPoints: [
+                                'L’alexandrin est un vers de 12 syllabes, traditionnellement divisé en deux hémistiches de 6 syllabes par la césure.',
+                                'Rimes plates (AABB), croisées (ABAB) ou embrassées (ABBA).',
+                                'Charles Baudelaire (Les Fleurs du Mal, 1857) incarne la modernité poétique en tirant la beauté du spleen et de la ville.'
+                            ],
+                            formula: 'Alexandrin = 12 syllabes (6 // 6)',
+                            example: '« Je fais souvent ce rêve étrange et pénétrant » (Verlaine) est un alexandrin.',
+                            questions: [
+                                { q: 'Combien de syllabes compte un alexandrin ?', options: ['8', '10', '12', '14'], answer: 2, difficulty: 'Facile', exp: 'Un alexandrin comporte 12 syllabes (un vers de 10 syllabes est un décasyllabe).' },
+                                { q: 'Comment nomme-t-on une disposition de rimes de type ABBA ?', options: ['Rimes plates', 'Rimes croisées', 'Rimes embrassées', 'Rimes riches'], answer: 2, difficulty: 'Moyen', exp: 'Dans le schéma ABBA, les rimes A « embrassent » les rimes B.' }
+                            ]
+                        }
+                    ]
+                },
+                histgeo_lyc: {
+                    title: 'Histoire-Géographie',
+                    icon: 'fa-globe',
+                    color: 'amber',
+                    desc: 'Les grands bouleversements mondiaux et la mondialisation.',
+                    chapters: [
+                        {
+                            id: 'hgl_1',
+                            title: 'La Guerre froide (1947-1991)',
+                            summary: 'Analyser l’affrontement idéologique, géopolitique et militaire indirect entre les États-Unis et l’URSS.',
+                            keyPoints: [
+                                'Monde bipolaire : bloc de l’Ouest (capitaliste, OTAN) mené par les États-Unis vs bloc de l’Est (communiste, Pacte de Varsovie) mené par l’URSS.',
+                                'Crises majeures : blocus de Berlin (1948-49), construction du mur de Berlin (1961), crise des missiles de Cuba (1962).',
+                                'Fin de la Guerre froide : chute du mur de Berlin le 9 novembre 1989 et dislocation de l’URSS en décembre 1991.'
+                            ],
+                            formula: '1947 (Doctrine Truman / Jdanov) → 1989 (Chute du Mur) → 1991 (Fin de l’URSS)',
+                            example: 'L’équilibre de la terreur dissuade les deux superpuissances d’entrer en guerre nucléaire directe.',
+                            questions: [
+                                { q: 'En quelle année le mur de Berlin est-il tombé ?', options: ['1961', '1979', '1989', '1991'], answer: 2, difficulty: 'Facile', exp: 'Le mur de Berlin est tombé dans la nuit du 9 novembre 1989.' },
+                                { q: 'Quelle crise en octobre 1962 a mené le monde au bord d’une guerre nucléaire ?', options: ['La guerre de Corée', 'La crise des missiles de Cuba', 'Le blocus de Berlin', 'La guerre du Vietnam'], answer: 1, difficulty: 'Moyen', exp: 'L’installation de missiles soviétiques à Cuba face aux États-Unis provoqua une crise majeure en octobre 1962.' }
+                            ]
+                        }
+                    ]
+                },
+                physique_lyc: {
+                    title: 'Physique-Chimie',
+                    icon: 'fa-radiation',
+                    color: 'cyan',
+                    desc: 'Constitution de la matière, mécanique, ondes et énergie.',
+                    chapters: [
+                        {
+                            id: 'pcl_1',
+                            title: 'Quantité de matière et concentration',
+                            summary: 'Maîtriser la notion de mole et calculer des concentrations en solution aqueuse.',
+                            keyPoints: [
+                                'Une mole contient exactement N_A = 6,02 × 10²³ entités élémentaires (nombre d’Avogadro).',
+                                'Relation masse / quantité de matière : n = m / M (avec m en g et M en g·mol⁻¹).',
+                                'Concentration en quantité de matière : C = n / V (en mol·L⁻¹).'
+                            ],
+                            formula: 'n = m / M   |   C = n / V',
+                            example: 'Pour 18 g d’eau (M = 18 g·mol⁻¹), on a n = 18 / 18 = 1,0 mol.',
+                            questions: [
+                                { q: 'Quelle est l’unité de la quantité de matière ?', options: ['Le gramme (g)', 'La mole (mol)', 'Le litre (L)', 'Le pascal (Pa)'], answer: 1, difficulty: 'Facile', exp: 'La quantité de matière s’exprime en moles (mol).' },
+                                { q: 'On dissout 0,5 mol de soluté dans 2,0 L d’eau. Quelle est la concentration C ?', options: ['1,0 mol/L', '0,25 mol/L', '2,5 mol/L', '4,0 mol/L'], answer: 1, difficulty: 'Moyen', exp: 'C = n / V = 0,5 / 2,0 = 0,25 mol·L⁻¹.' }
+                            ]
+                        }
+                    ]
+                },
+                svt_lyc: {
+                    title: 'SVT',
+                    icon: 'fa-microscope',
+                    color: 'emerald',
+                    desc: 'Génétique, évolution, climat et corps humain.',
+                    chapters: [
+                        {
+                            id: 'svtl_1',
+                            title: 'L’ADN et l’expression du patrimoine génétique',
+                            summary: 'Comprendre comment l’information génétique est stockée, répliquée et exprimée en protéines.',
+                            keyPoints: [
+                                'L’ADN est une molécule en double hélice constituée de deux brins complémentaires de nucléotides (A avec T, C avec G).',
+                                'La transcription dans le noyau copie un gène d’ADN en ARN messager (ARNm), où T est remplacé par U.',
+                                'La traduction dans le cytoplasme (ribosomes) assemble les acides aminés pour former une protéine grâce au code génétique.'
+                            ],
+                            formula: 'ADN (Noyau) —[Transcription]→ ARNm —[Traduction]→ Protéine (Cytoplasme)',
+                            example: 'Une mutation ponctuelle dans l’ADN peut modifier un acide aminé et altérer la fonction d’une protéine.',
+                            questions: [
+                                { q: 'Quelle base azotée est complémentaire de l’Adénine (A) dans la molécule d’ADN ?', options: ['Cytosine (C)', 'Guanine (G)', 'Thymine (T)', 'Uracile (U)'], answer: 2, difficulty: 'Facile', exp: 'Dans l’ADN, A s’apparie toujours avec T, et C avec G.' },
+                                { q: 'Comment s’appelle l’étape de synthèse de l’ARN messager à partir de l’ADN ?', options: ['La réplication', 'La transcription', 'La traduction', 'La mitose'], answer: 1, difficulty: 'Moyen', exp: 'La transcription permet de copier l’information d’un gène en ARNm dans le noyau.' }
+                            ]
+                        }
+                    ]
+                },
+                anglais_lyc: {
+                    title: 'Anglais (LVA)',
+                    icon: 'fa-comments',
+                    color: 'sky',
+                    desc: 'Axes culturels du Bac, expression écrite et grammaire avancée.',
+                    chapters: [
+                        {
+                            id: 'al_1',
+                            title: 'Les modaux et l’expression de la probabilité',
+                            summary: 'Nuancer son propos à l’écrit et à l’oral grâce aux auxiliaires de modalité.',
+                            keyPoints: [
+                                'Les modaux (must, may, might, can, could, should) sont invariables (pas de -s à la 3e personne) et suivis d’une base verbale.',
+                                'Certitude forte : must (quasi-certitude) / can’t (impossibilité).',
+                                'Probabilité moyenne / faible : may (50%) / might (20%).'
+                            ],
+                            formula: 'Sujet + Modal + Base Verbale (sans "to")',
+                            example: 'She must be tired after such a long journey. (Elle doit être fatiguée.)',
+                            questions: [
+                                { q: 'Quelle phrase est grammaticalement correcte ?', options: ['He musts work harder.', 'He must to work harder.', 'He must work harder.', 'He must working harder.'], answer: 2, difficulty: 'Facile', exp: 'Un modal est invariable et directement suivi de la base verbale sans « to ».' },
+                                { q: 'Quel modal exprime une très faible probabilité ?', options: ['must', 'might', 'shall', 'will'], answer: 1, difficulty: 'Moyen', exp: '« Might » exprime une éventualité faible ou incertaine.' }
+                            ]
+                        }
+                    ]
+                }
+            }
+        };
+
+        /**
+         * MOTEUR DE L'APPLICATION RÉVIS'TOUT
+         */
+        class RevisToutApp {
+            constructor() {
+                this.state = {
+                    view: 'home', // home | levels | class_mode | subject | lesson | quiz_config | quiz | results
+                    selectedCycle: null,
+                    selectedClass: null,
+                    selectedSubjectId: null,
+                    selectedChapterId: null,
+                    // État du quiz actif
+                    quiz: {
+                        title: '',
+                        mode: '', // 'general' | 'subject_all' | 'subject_custom' | 'chapter'
+                        questions: [],
+                        currentIndex: 0,
+                        score: 0,
+                        userAnswers: [], // { question, selectedIndex, isCorrect }
+                        answeredCurrent: false,
+                        timerEnabled: false,
+                        secondsElapsed: 0,
+                        timerInterval: null
+                    },
+                    // Statistiques persistées
+                    stats: this.loadStats()
+                };
+
+                this.container = document.getElementById('app-container');
+                this.breadcrumbBar = document.getElementById('breadcrumb-bar');
+                this.breadcrumbList = document.getElementById('breadcrumb-list');
+                
+                this.updateNavbarStats();
+                this.render();
+            }
+
+            // --- GESTION DU LOCALSTORAGE ---
+            loadStats() {
+                try {
+                    const saved = localStorage.getItem('revistout_stats_v1');
+                    if (saved) return JSON.parse(saved);
+                } catch (e) { console.error(e); }
+                return {
+                    quizzesCompleted: 0,
+                    totalPointsOn20: 0,
+                    history: [] // { date, className, title, scoreOn20 }
+                };
+            }
+
+            saveStats() {
+                try {
+                    localStorage.setItem('revistout_stats_v1', JSON.stringify(this.state.stats));
+                    this.updateNavbarStats();
+                } catch (e) { console.error(e); }
+            }
+
+            resetProgress() {
+                this.state.stats = { quizzesCompleted: 0, totalPointsOn20: 0, history: [] };
+                this.saveStats();
+                this.showToast('Tes statistiques ont été remises à zéro.', 'info');
+                if (this.state.view === 'home') this.render();
+            }
+
+            updateNavbarStats() {
+                const count = this.state.stats.quizzesCompleted;
+                const avg = count > 0 ? (this.state.stats.totalPointsOn20 / count).toFixed(1).replace('.0', '') : '--';
+                document.getElementById('nav-avg-score').textContent = `${avg}/20`;
+                document.getElementById('nav-quiz-count').textContent = `${count} quiz`;
+            }
+
+            // --- NOTIFICATIONS TOAST (SANS ALERT) ---
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = {
+                    info: 'bg-white text-bic border-bic',
+                    warning: 'bg-amber-50 text-amber-900 border-amber-500',
+                    success: 'bg-emerald-50 text-chalkboard border-chalkboard'
+                };
+                toast.className = `${colors[type] || colors.info} border-2 px-4 py-3 rounded shadow-md text-sm font-semibold flex items-center gap-2.5 pointer-events-auto fade-in`;
+                toast.innerHTML = `<i class="fa-solid ${type === 'warning' ? 'fa-triangle-exclamation text-amber-600' : 'fa-pen-nib'}"></i> <span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
+
+            // --- NAVIGATION & FIL D'ARIANE ---
+            navigate(view, params = {}) {
+                this.stopTimer();
+                Object.assign(this.state, params);
+                this.state.view = view;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                this.render();
+            }
+
+            goBack() {
+                const v = this.state.view;
+                if (v === 'levels') this.navigate('home');
+                else if (v === 'class_mode') this.navigate('levels');
+                else if (v === 'subject') this.navigate('class_mode');
+                else if (v === 'lesson' || v === 'quiz_config') this.navigate('subject');
+                else if (v === 'quiz' || v === 'results') {
+                    if (this.state.selectedSubjectId) this.navigate('subject');
+                    else this.navigate('class_mode');
+                }
+            }
+
+            updateBreadcrumb() {
+                if (this.state.view === 'home') {
+                    this.breadcrumbBar.classList.add('hidden');
+                    return;
+                }
+                this.breadcrumbBar.classList.remove('hidden');
+
+                const crumbs = [
+                    { label: '<i class="fa-solid fa-house"></i> Accueil', action: "app.navigate('home')" }
+                ];
+
+                if (['levels', 'class_mode', 'subject', 'lesson', 'quiz_config', 'quiz', 'results'].includes(this.state.view)) {
+                    crumbs.push({ label: 'Classes', action: "app.navigate('levels')" });
+                }
+
+                if (this.state.selectedClass && this.state.view !== 'levels') {
+                    crumbs.push({
+                        label: `Classe de ${this.state.selectedClass.name}`,
+                        action: "app.navigate('class_mode')"
+                    });
+                }
+
+                if (this.state.selectedSubjectId && ['subject', 'lesson', 'quiz_config', 'quiz', 'results'].includes(this.state.view)) {
+                    const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+                    if (subj) {
+                        crumbs.push({
+                            label: subj.title,
+                            action: "app.navigate('subject')"
+                        });
+                    }
+                }
+
+                if (this.state.view === 'lesson' && this.state.selectedChapterId) {
+                    crumbs.push({ label: 'Fiche de leçon', action: null });
+                } else if (this.state.view === 'quiz_config') {
+                    crumbs.push({ label: 'Contrôle sur mesure', action: null });
+                } else if (this.state.view === 'quiz') {
+                    crumbs.push({ label: 'Devoir en cours', action: null });
+                } else if (this.state.view === 'results') {
+                    crumbs.push({ label: 'Copie corrigée', action: null });
+                }
+
+                this.breadcrumbList.innerHTML = crumbs.map((c, idx) => {
+                    const isLast = idx === crumbs.length - 1;
+                    const item = c.action && !isLast
+                        ? `<button onclick="${c.action}" class="hover:text-bic font-medium transition">${c.label}</button>`
+                        : `<span class="font-bold text-bic bg-blue-50 px-2 py-0.5 rounded border border-blue-200">${c.label}</span>`;
+                    const sep = !isLast ? `<span class="text-slate-400 mx-1">/</span>` : '';
+                    return item + sep;
+                }).join('');
+            }
+
+            // --- RENDU PRINCIPAL ---
+            render() {
+                this.updateBreadcrumb();
+                switch (this.state.view) {
+                    case 'home': this.renderHome(); break;
+                    case 'levels': this.renderLevels(); break;
+                    case 'class_mode': this.renderClassMode(); break;
+                    case 'subject': this.renderSubject(); break;
+                    case 'lesson': this.renderLesson(); break;
+                    case 'quiz_config': this.renderQuizConfig(); break;
+                    case 'quiz': this.renderQuiz(); break;
+                    case 'results': this.renderResults(); break;
+                }
+            }
+
+            // =========================================================================
+            // 1. VUE ACCUEIL (STYLE CAHIER D'ÉCOLIER)
+            // =========================================================================
+            renderHome() {
+                const { quizzesCompleted, totalPointsOn20, history } = this.state.stats;
+                const avg = quizzesCompleted > 0 ? (totalPointsOn20 / quizzesCompleted).toFixed(1).replace('.0', '') : null;
+
+                this.container.innerHTML = `
+                <div class="fade-in space-y-8">
+                    <!-- En-tête façon page de garde de cahier -->
+                    <section class="bg-white border-2 border-slate-300 rounded-lg shadow-sm overflow-hidden">
+                        <div class="bg-bic text-white px-6 py-2.5 flex items-center justify-between text-xs font-mono uppercase tracking-wider">
+                            <span>Éducation Nationale • Programme Officiel</span>
+                            <span>Année Scolaire</span>
+                        </div>
+                        <div class="p-6 sm:p-10 cahier-margin ml-4 sm:ml-10 space-y-5">
+                            <div class="inline-block bg-highlighter text-slate-900 font-bold text-xs px-3 py-1 rounded border border-amber-300">
+                                <i class="fa-solid fa-pencil mr-1"></i> Du CP à la Terminale
+                            </div>
+                            <h1 class="font-hand text-4xl sm:text-5xl text-bic leading-tight">
+                                Mon Cahier de Révision & d'Entraînement
+                            </h1>
+                            <p class="text-slate-700 text-base sm:text-lg leading-relaxed max-w-2xl">
+                                Révise tes leçons sur des fiches claires, entraîne-toi matière par matière ou passe un <span class="surligneur font-semibold">examen blanc noté sur 20</span> comme en classe.
+                            </p>
+                            <div class="pt-2 flex flex-wrap items-center gap-4">
+                                <button onclick="app.navigate('levels')" class="bg-bic hover:bg-blue-800 text-white font-bold text-base px-6 py-3.5 rounded border-2 border-blue-900 shadow-sm transition flex items-center gap-2.5">
+                                    <i class="fa-solid fa-book-open"></i>
+                                    <span>Ouvrir mon cahier (Choisir ma classe)</span>
+                                </button>
+                                <button onclick="document.getElementById('cycles-preview').scrollIntoView({behavior:'smooth'})" class="bg-paper hover:bg-slate-100 text-slate-800 font-semibold px-5 py-3.5 rounded border-2 border-slate-300 transition">
+                                    Voir les niveaux
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Carnet de notes rapide -->
+                    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-lg border-2 border-slate-300 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded bg-red-50 border-2 border-correction text-correction flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-pen-fancy"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Moyenne Générale</p>
+                                <p class="font-hand text-3xl text-correction">${avg !== null ? `${avg} / 20` : 'Aucune note'}</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-lg border-2 border-slate-300 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded bg-blue-50 border-2 border-bic text-bic flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-file-signature"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Devoirs rendus</p>
+                                <p class="font-hand text-3xl text-bic">${quizzesCompleted} évaluation${quizzesCompleted > 1 ? 's' : ''}</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-lg border-2 border-slate-300 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded bg-emerald-50 border-2 border-chalkboard text-chalkboard flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-school"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Classes disponibles</p>
+                                <p class="font-hand text-3xl text-chalkboard">12 niveaux (CP → Term)</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Onglets de classeur par cycle -->
+                    <section id="cycles-preview" class="space-y-4">
+                        <div class="flex items-center justify-between border-b-2 border-slate-300 pb-2">
+                            <h2 class="font-hand text-2xl sm:text-3xl text-slate-900">Les 3 cycles scolaires</h2>
+                            <button onclick="app.navigate('levels')" class="text-sm font-bold text-bic hover:underline">Toutes les classes →</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            ${CURRICULUM_DATA.cycles.map(cycle => `
+                                <div onclick="app.navigate('levels')" class="bristol-card rounded-lg p-5 cursor-pointer flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="text-xs font-bold px-2.5 py-1 rounded border ${cycle.tabColor}">
+                                                <i class="fa-solid ${cycle.icon} mr-1"></i> ${cycle.name}
+                                            </span>
+                                            <span class="text-xs font-mono text-slate-500">${cycle.classes.length} classes</span>
+                                        </div>
+                                        <h3 class="font-hand text-2xl text-slate-900">${cycle.name}</h3>
+                                        <p class="text-sm text-slate-600 mt-1">${cycle.subtitle}</p>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap gap-1.5">
+                                        ${cycle.classes.map(c => `<span class="text-xs font-bold bg-paper border border-slate-300 text-slate-800 px-2.5 py-0.5 rounded">${c.name}</span>`).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Relevé de notes récent -->
+                    ${history.length > 0 ? `
+                    <section class="bg-white rounded-lg p-6 border-2 border-slate-300">
+                        <h3 class="font-hand text-2xl text-slate-900 mb-3 flex items-center gap-2 border-b border-slate-200 pb-2">
+                            <i class="fa-solid fa-list-check text-bic"></i> Mon relevé de notes récent
+                        </h3>
+                        <div class="divide-y divide-slate-200">
+                            ${history.slice(0, 5).map(h => `
+                                <div class="py-2.5 flex items-center justify-between gap-4">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <span class="text-xs font-bold bg-blue-50 text-bic border border-blue-200 px-2 py-0.5 rounded shrink-0">${h.className}</span>
+                                        <p class="font-medium text-sm text-slate-800 truncate">${h.title}</p>
+                                        <span class="text-xs text-slate-400 hidden sm:inline">(${h.date})</span>
+                                    </div>
+                                    <div class="shrink-0 font-hand text-xl font-bold ${h.scoreOn20 >= 10 ? 'text-chalkboard' : 'text-correction'}">
+                                        ${h.scoreOn20}/20
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                    ` : ''}
+                </div>
+                `;
+            }
+
+            // =========================================================================
+            // 2. VUE CHOIX DU NIVEAU (CLASSES)
+            // =========================================================================
+            renderLevels() {
+                this.container.innerHTML = `
+                <div class="fade-in space-y-6">
+                    <div class="bg-white p-5 rounded-lg border-2 border-slate-300">
+                        <h1 class="font-hand text-3xl sm:text-4xl text-bic">Choisis ta classe</h1>
+                        <p class="text-slate-600 text-sm sm:text-base mt-1">Sélectionne ton niveau scolaire pour ouvrir le programme correspondant.</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        ${CURRICULUM_DATA.cycles.map(cycle => `
+                            <div class="bg-white rounded-lg border-2 border-slate-300 overflow-hidden">
+                                <!-- Bandeau onglet de cycle -->
+                                <div class="${cycle.headerBg} text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <i class="fa-solid ${cycle.icon}"></i>
+                                        <h2 class="font-hand text-2xl tracking-wide">${cycle.name}</h2>
+                                    </div>
+                                    <span class="text-xs bg-white/15 px-2.5 py-1 rounded">${cycle.subtitle}</span>
+                                </div>
+
+                                <!-- Grille des classes (fiches Bristol) -->
+                                <div class="p-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 bg-paper/50">
+                                    ${cycle.classes.map(cls => `
+                                        <button onclick="app.selectClass('${cycle.id}', '${cls.id}')" class="bristol-card rounded-lg p-4 text-left flex flex-col justify-between group">
+                                            <div class="flex items-center justify-between w-full mb-2">
+                                                <span class="font-hand text-2xl sm:text-3xl text-bic group-hover:underline">${cls.name}</span>
+                                                <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:text-bic"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-semibold text-slate-700">${cls.fullName}</p>
+                                                <span class="inline-block mt-2 text-[11px] font-medium px-2 py-0.5 rounded ${cycle.badgeBg}">${cls.tag}</span>
+                                            </div>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                `;
+            }
+
+            selectClass(cycleId, classId) {
+                const cycle = CURRICULUM_DATA.cycles.find(c => c.id === cycleId);
+                const cls = cycle.classes.find(c => c.id === classId);
+                this.navigate('class_mode', {
+                    selectedCycle: cycle,
+                    selectedClass: cls,
+                    selectedSubjectId: null,
+                    selectedChapterId: null
+                });
+            }
+
+            // =========================================================================
+            // 3. VUE CHOIX DU MODE (COMPLET VS PAR MATIÈRE)
+            // =========================================================================
+            renderClassMode() {
+                const cls = this.state.selectedClass;
+                const cycle = this.state.selectedCycle;
+                const subjectIds = CURRICULUM_DATA.subjectsByClass[cls.id] || [];
+                const subjects = subjectIds.map(id => ({ id, ...CURRICULUM_DATA.subjects[id] }));
+
+                this.container.innerHTML = `
+                <div class="fade-in space-y-7">
+                    <!-- En-tête de la classe -->
+                    <div class="bg-white p-5 rounded-lg border-2 border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="px-4 py-2 rounded border-2 border-bic bg-blue-50 text-bic font-hand text-3xl font-bold">
+                                ${cls.name}
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded ${cycle.badgeBg}">${cycle.name}</span>
+                                <h1 class="font-hand text-3xl text-slate-900 mt-0.5">${cls.fullName}</h1>
+                            </div>
+                        </div>
+                        <button onclick="app.navigate('levels')" class="self-start sm:self-center text-sm font-bold text-slate-700 hover:text-bic bg-paper border-2 border-slate-300 px-3.5 py-2 rounded transition">
+                            <i class="fa-solid fa-exchange-alt mr-1"></i> Changer de classe
+                        </button>
+                    </div>
+
+                    <!-- OPTION 1 : MODE COMPLET (EXAMEN BLANC SUR TABLEAU NOIR) -->
+                    <section class="bg-chalkboard text-white rounded-lg p-6 border-4 border-amber-700 shadow-sm">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                            <div class="space-y-2 max-w-xl">
+                                <span class="inline-block bg-white/15 text-highlighter border border-white/25 px-2.5 py-0.5 rounded text-xs font-bold uppercase">
+                                    <i class="fa-solid fa-chalkboard-user mr-1"></i> Révision Générale • Toutes matières
+                                </span>
+                                <h2 class="font-hand text-3xl tracking-wide">Devoir Surveillé Complet (Examen Blanc)</h2>
+                                <p class="text-emerald-50 text-sm sm:text-base">
+                                    Révise l'ensemble du programme de <strong>${cls.name}</strong> avec des questions mélangées provenant des ${subjects.length} matières.
+                                </p>
+                            </div>
+
+                            <div class="bg-white text-slate-800 p-4 rounded border-2 border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                                <div>
+                                    <label for="general-q-count" class="block text-xs text-slate-600 font-bold mb-1">Nombre de questions :</label>
+                                    <select id="general-q-count" class="w-full sm:w-36 bg-paper text-slate-900 border-2 border-slate-300 rounded px-3 py-2 text-sm font-bold focus:outline-none focus:border-bic">
+                                        <option value="10">10 questions</option>
+                                        <option value="15">15 questions</option>
+                                        <option value="20">20 questions</option>
+                                    </select>
+                                </div>
+                                <button onclick="app.startGeneralQuiz()" class="bg-bic hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded border-2 border-blue-900 transition flex items-center justify-center gap-2 sm:mt-5">
+                                    <i class="fa-solid fa-play"></i> Commencer le devoir
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- OPTION 2 : CHOISIR UNE MATIÈRE (INTERCALAIRES DE CLASSEUR) -->
+                    <section class="space-y-4">
+                        <div class="border-b-2 border-slate-300 pb-2">
+                            <h2 class="font-hand text-2xl sm:text-3xl text-slate-900">Ou choisis une matière dans ton classeur</h2>
+                            <p class="text-sm text-slate-600">Ouvre un intercalaire pour lire les leçons ou passer une évaluation.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${subjects.map(subj => `
+                                <div onclick="app.selectSubject('${subj.id}')" class="bristol-card rounded-lg p-5 cursor-pointer flex flex-col justify-between group">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <div class="w-10 h-10 rounded bg-blue-50 border border-blue-200 text-bic flex items-center justify-center text-lg">
+                                                <i class="fa-solid ${subj.icon}"></i>
+                                            </div>
+                                            <span class="text-xs font-mono font-bold text-slate-600 bg-paper border border-slate-300 px-2 py-0.5 rounded">
+                                                ${subj.chapters.length} leçon${subj.chapters.length > 1 ? 's' : ''}
+                                            </span>
+                                        </div>
+                                        <h3 class="font-hand text-2xl text-slate-900 group-hover:text-bic transition">${subj.title}</h3>
+                                        <p class="text-sm text-slate-600 mt-1">${subj.desc}</p>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-bic">
+                                        <span>Ouvrir la matière</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                </div>
+                `;
+            }
+
+            selectSubject(subjectId) {
+                this.navigate('subject', { selectedSubjectId: subjectId, selectedChapterId: null });
+            }
+
+            // =========================================================================
+            // 4. VUE MATIÈRE SÉLECTIONNÉE (LEÇONS VS ÉVALUATION)
+            // =========================================================================
+            renderSubject() {
+                const cls = this.state.selectedClass;
+                const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+
+                this.container.innerHTML = `
+                <div class="fade-in space-y-7">
+                    <!-- En-tête de l'intercalaire matière -->
+                    <div class="bg-white p-5 rounded-lg border-2 border-slate-300 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded bg-bic text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid ${subj.icon}"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold bg-blue-50 text-bic border border-blue-200 px-2 py-0.5 rounded">Classe de ${cls.name}</span>
+                            <h1 class="font-hand text-3xl text-slate-900 mt-0.5">${subj.title}</h1>
+                            <p class="text-sm text-slate-600">${subj.desc}</p>
+                        </div>
+                    </div>
+
+                    <!-- Deux colonnes : Cahier de Leçons / Cahier d'Évaluations -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- COLONNE GAUCHE : CONSULTER LES LEÇONS (7 cols) -->
+                        <div class="lg:col-span-7 space-y-3">
+                            <div class="bg-chalkboard text-white px-4 py-2.5 rounded-t-lg flex items-center gap-2 font-hand text-xl">
+                                <i class="fa-solid fa-book-open"></i>
+                                <h2>1. Consulter les leçons (Fiches de cours)</h2>
+                            </div>
+
+                            <div class="space-y-3">
+                                ${subj.chapters.map((chap, index) => `
+                                    <div onclick="app.openLesson('${chap.id}')" class="bristol-card rounded-lg p-4 cursor-pointer group flex items-center justify-between gap-4">
+                                        <div class="flex items-start gap-3.5">
+                                            <span class="w-8 h-8 rounded bg-paper border-2 border-slate-300 group-hover:border-bic group-hover:text-bic font-mono font-bold text-slate-700 flex items-center justify-center shrink-0">
+                                                ${index + 1}
+                                            </span>
+                                            <div>
+                                                <h3 class="font-bold text-base text-slate-900 group-hover:text-bic transition">${chap.title}</h3>
+                                                <p class="text-xs sm:text-sm text-slate-600 mt-1">${chap.summary}</p>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs font-bold text-bic bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded shrink-0 group-hover:bg-bic group-hover:text-white transition">
+                                            Lire <i class="fa-solid fa-chevron-right ml-1"></i>
+                                        </span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- COLONNE DROITE : ÊTRE ÉVALUÉ (5 cols) -->
+                        <div class="lg:col-span-5 space-y-3">
+                            <div class="bg-correction text-white px-4 py-2.5 rounded-t-lg flex items-center gap-2 font-hand text-xl">
+                                <i class="fa-solid fa-pen-clip"></i>
+                                <h2>2. Être évalué (Contrôles)</h2>
+                            </div>
+
+                            <div class="bg-white p-5 rounded-b-lg border-2 border-slate-300 space-y-5">
+                                <!-- Option A : Toute la matière -->
+                                <div class="p-4 rounded bg-blue-50/70 border-2 border-blue-200 space-y-2.5">
+                                    <span class="text-xs font-bold uppercase text-bic"><i class="fa-solid fa-file-alt mr-1"></i> Contrôle global</span>
+                                    <h3 class="font-hand text-2xl text-slate-900">Toute la matière (${subj.title})</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600">Évaluation portant sur tous les chapitres de ${cls.name}.</p>
+                                    <button onclick="app.startSubjectAllQuiz()" class="w-full bg-bic hover:bg-blue-800 text-white font-bold py-2.5 px-4 rounded border-2 border-blue-900 transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-play"></i> Lancer l'évaluation complète
+                                    </button>
+                                </div>
+
+                                <div class="border-t-2 border-dashed border-slate-300"></div>
+
+                                <!-- Option B : Customiser l'évaluation -->
+                                <div class="p-4 rounded bg-paper border-2 border-slate-300 space-y-2.5">
+                                    <span class="text-xs font-bold uppercase text-amber-800"><i class="fa-solid fa-sliders mr-1"></i> Au choix</span>
+                                    <h3 class="font-hand text-2xl text-slate-900">Customiser mon évaluation</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600">Sélectionne les chapitres à réviser, la difficulté et le nombre de questions.</p>
+                                    <button onclick="app.navigate('quiz_config')" class="w-full bg-white hover:bg-amber-50 text-slate-900 border-2 border-slate-400 hover:border-bic font-bold py-2.5 px-4 rounded transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-sliders text-bic"></i> Personnaliser le contrôle
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                `;
+            }
+
+            // =========================================================================
+            // 5. VUE FICHE DE LEÇON (FEUILLE DE CAHIER AVEC MARGE ROUGE)
+            // =========================================================================
+            openLesson(chapterId) {
+                this.navigate('lesson', { selectedChapterId: chapterId });
+            }
+
+            renderLesson() {
+                const cls = this.state.selectedClass;
+                const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+                const chap = subj.chapters.find(c => c.id === this.state.selectedChapterId);
+
+                this.container.innerHTML = `
+                <div class="fade-in max-w-4xl mx-auto">
+                    <!-- Feuille de cahier lignée avec marge rouge -->
+                    <article class="cahier-sheet rounded-lg border-2 border-slate-300 shadow-sm overflow-hidden">
+                        <!-- En-tête de la feuille -->
+                        <div class="bg-paper border-b-2 border-slate-300 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs font-bold uppercase text-bic">
+                                <span class="bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded">${cls.name}</span>
+                                <span>•</span>
+                                <span>${subj.title}</span>
+                            </div>
+                            <span class="font-hand text-lg text-slate-500 underline decoration-slate-300">Fiche de leçon</span>
+                        </div>
+
+                        <!-- Zone avec marge rouge verticale -->
+                        <div class="ml-6 sm:ml-14 cahier-margin p-5 sm:p-8 space-y-6">
+                            <!-- Titre souligné en rouge comme dans un cahier -->
+                            <div class="space-y-2">
+                                <h1 class="font-hand text-3xl sm:text-4xl text-correction underline decoration-2 underline-offset-4">
+                                    ${chap.title}
+                                </h1>
+                                <p class="text-slate-600 text-sm sm:text-base italic">${chap.summary}</p>
+                            </div>
+
+                            <!-- Points clés à retenir -->
+                            <section class="space-y-3">
+                                <h2 class="font-hand text-2xl text-bic flex items-center gap-2">
+                                    <i class="fa-solid fa-bookmark text-sm"></i> Ce qu'il faut retenir :
+                                </h2>
+                                <ul class="space-y-2.5">
+                                    ${chap.keyPoints.map(pt => `
+                                        <li class="flex items-start gap-3 text-slate-800 text-sm sm:text-base leading-relaxed bg-white/80 p-2.5 rounded border border-slate-200">
+                                            <span class="text-bic font-bold mt-0.5">•</span>
+                                            <span>${pt}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </section>
+
+                            <!-- Formule / Règle d'or encadrée en rouge -->
+                            ${chap.formula ? `
+                            <section class="bg-red-50/70 border-2 border-correction p-4 rounded space-y-1">
+                                <p class="text-xs font-bold uppercase tracking-wider text-correction">
+                                    <i class="fa-solid fa-exclamation-circle mr-1"></i> Règle d'or / Formule à savoir par cœur
+                                </p>
+                                <p class="font-mono font-bold text-sm sm:text-base text-slate-900">${chap.formula}</p>
+                            </section>
+                            ` : ''}
+
+                            <!-- Exemple surligné -->
+                            ${chap.example ? `
+                            <section class="bg-amber-50/80 border border-amber-300 p-4 rounded space-y-1">
+                                <p class="text-xs font-bold uppercase tracking-wider text-amber-900">
+                                    <i class="fa-solid fa-pencil mr-1"></i> Exemple d'application
+                                </p>
+                                <p class="text-sm sm:text-base text-slate-800 leading-relaxed">${chap.example}</p>
+                            </section>
+                            ` : ''}
+                        </div>
+
+                        <!-- Pied de page : bouton d'entraînement -->
+                        <div class="bg-paper px-6 py-4 border-t-2 border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <button onclick="app.navigate('subject')" class="text-sm font-bold text-slate-600 hover:text-bic">
+                                ← Retour aux leçons de ${subj.title}
+                            </button>
+                            <button onclick="app.startChapterQuiz('${chap.id}')" class="w-full sm:w-auto bg-chalkboard hover:bg-emerald-800 text-white font-bold px-5 py-3 rounded border-2 border-emerald-950 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-pen-to-square"></i> S'entraîner sur cette leçon (${chap.questions.length} questions)
+                            </button>
+                        </div>
+                    </article>
+                </div>
+                `;
+            }
+
+            // =========================================================================
+            // 6. VUE CONFIGURATION CUSTOM DU QUIZ
+            // =========================================================================
+            renderQuizConfig() {
+                const cls = this.state.selectedClass;
+                const subj = CURRICULUM_DATA.subjects[this.state.selectedSubjectId];
+
+                this.container.innerHTML = `
+                <div class="fade-in max-w-2xl mx-auto">
+                    <div class="bg-white rounded-lg border-2 border-slate-300 p-6 sm:p-8 space-y-6">
+                        <div class="border-b-2 border-slate-200 pb-4">
+                            <span class="text-xs font-bold uppercase text-bic">${cls.name} • ${subj.title}</span>
+                            <h1 class="font-hand text-3xl text-slate-900 mt-1">Préparer mon contrôle sur mesure</h1>
+                            <p class="text-sm text-slate-600">Coche les chapitres à réviser et choisis les paramètres de ton exercice.</p>
+                        </div>
+
+                        <!-- 1. Choix des chapitres -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="font-bold text-sm text-slate-900">1. Chapitres au programme :</label>
+                                <button type="button" onclick="app.toggleAllChapters()" class="text-xs font-bold text-bic hover:underline">Tout cocher / décocher</button>
+                            </div>
+                            <div class="space-y-2">
+                                ${subj.chapters.map(chap => `
+                                    <label class="flex items-center gap-3 p-3 rounded border-2 border-slate-200 hover:border-bic bg-paper/50 cursor-pointer transition">
+                                        <input type="checkbox" name="custom-chap" value="${chap.id}" checked class="w-4 h-4 accent-bic">
+                                        <div class="flex-grow">
+                                            <p class="font-bold text-sm text-slate-900">${chap.title}</p>
+                                            <p class="text-xs text-slate-500">${chap.questions.length} questions disponibles</p>
+                                        </div>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 2. Niveau de difficulté -->
+                        <div class="space-y-2">
+                            <label class="font-bold text-sm text-slate-900 block">2. Niveau de difficulté :</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                ${['Tous', 'Facile', 'Moyen', 'Difficile'].map((diff, idx) => `
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="custom-diff" value="${diff}" ${idx === 0 ? 'checked' : ''} class="peer sr-only">
+                                        <div class="text-center py-2 px-3 rounded border-2 border-slate-300 text-sm font-bold text-slate-700 peer-checked:bg-bic peer-checked:text-white peer-checked:border-bic transition">
+                                            ${diff}
+                                        </div>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 3. Nombre de questions & Chrono -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="custom-count" class="font-bold text-sm text-slate-900 block mb-1.5">3. Nombre de questions :</label>
+                                <select id="custom-count" class="w-full bg-paper border-2 border-slate-300 rounded px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:border-bic">
+                                    <option value="5">5 questions (Interrogation rapide)</option>
+                                    <option value="10" selected>10 questions (Contrôle standard)</option>
+                                    <option value="15">15 questions (Devoir long)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-bold text-sm text-slate-900 block mb-1.5">4. Temps limité :</label>
+                                <label class="flex items-center gap-2.5 p-2 rounded border-2 border-slate-300 bg-paper cursor-pointer">
+                                    <input type="checkbox" id="custom-timer" class="w-4 h-4 accent-bic">
+                                    <span class="text-sm font-semibold text-slate-800"><i class="fa-solid fa-stopwatch text-correction mr-1"></i> Activer le chronomètre</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Bouton Lancer -->
+                        <div class="pt-4 border-t-2 border-slate-200 flex items-center justify-end gap-3">
+                            <button onclick="app.navigate('subject')" class="px-4 py-2.5 rounded text-sm font-bold text-slate-600 hover:bg-slate-100 transition">Annuler</button>
+                            <button onclick="app.startCustomQuiz()" class="bg-bic hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded border-2 border-blue-900 transition flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i> Commencer le contrôle
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            toggleAllChapters() {
+                const boxes = document.querySelectorAll('input[name="custom-chap"]');
+                const allChecked = Array.from(boxes).every(b => b.checked);
+                boxes.forEach(b => b.checked = !allChecked);
+            }
+
+            // =========================================================================
+            // 8. INTERFACE DE QUIZ INTERACTIVE (COPIE D'ÉLÈVE)
+            // =========================================================================
+            renderQuiz() {
+                const qState = this.state.quiz;
+                const currentQ = qState.questions[qState.currentIndex];
+                const total = qState.questions.length;
+                const progressPct = Math.round(((qState.currentIndex) / total) * 100);
+
+                const diffColors = {
+                    Facile: 'bg-emerald-50 text-chalkboard border-emerald-300',
+                    Moyen: 'bg-amber-50 text-amber-800 border-amber-300',
+                    Difficile: 'bg-red-50 text-correction border-red-300'
+                };
+
+                this.container.innerHTML = `
+                <div class="fade-in max-w-3xl mx-auto space-y-5">
+                    <!-- En-tête de copie -->
+                    <div class="bg-white p-4 rounded-lg border-2 border-slate-300 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                            <span class="font-hand text-xl text-bic font-bold">${qState.title}</span>
+                            <div class="flex items-center gap-2.5">
+                                ${qState.timerEnabled ? `
+                                    <span class="bg-red-50 text-correction border border-red-300 px-2.5 py-0.5 rounded font-mono font-bold text-xs">
+                                        <i class="fa-solid fa-stopwatch mr-1"></i> <span id="quiz-timer-display">${this.formatTime(qState.secondsElapsed)}</span>
+                                    </span>
+                                ` : ''}
+                                <span class="font-mono font-bold text-slate-800 bg-paper border border-slate-300 px-2.5 py-0.5 rounded text-xs">
+                                    Question ${qState.currentIndex + 1} / ${total}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded overflow-hidden">
+                            <div class="h-full bg-bic transition-all duration-300" style="width: ${progressPct}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Feuille de question -->
+                    <div class="bg-white p-6 sm:p-8 rounded-lg border-2 border-slate-300 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                            <span class="text-xs font-bold text-slate-600">
+                                <i class="fa-solid fa-folder-open text-bic mr-1"></i> ${currentQ.subjectTag} — ${currentQ.chapterTag}
+                            </span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded border ${diffColors[currentQ.difficulty] || 'bg-slate-100 text-slate-700'}">
+                                Niveau : ${currentQ.difficulty}
+                            </span>
+                        </div>
+
+                        <h2 class="font-bold text-lg sm:text-xl text-slate-900 leading-snug">
+                            ${currentQ.q}
+                        </h2>
+
+                        <!-- Propositions de réponses -->
+                        <div id="quiz-options" class="space-y-2.5">
+                            ${currentQ.options.map((opt, idx) => {
+                                const letters = ['A', 'B', 'C', 'D'];
+                                return `
+                                <button onclick="app.handleAnswer(${idx})" id="opt-btn-${idx}" class="w-full text-left p-3.5 rounded border-2 border-slate-300 hover:border-bic hover:bg-blue-50/40 transition flex items-center gap-3.5 group focus:outline-none">
+                                    <span class="w-8 h-8 rounded bg-paper border border-slate-300 group-hover:bg-bic group-hover:text-white group-hover:border-bic font-mono font-bold text-slate-800 flex items-center justify-center shrink-0 transition">
+                                        ${letters[idx]}
+                                    </span>
+                                    <span class="font-medium text-base text-slate-800">${opt}</span>
+                                </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Annotation de correction -->
+                        <div id="quiz-feedback" class="hidden fade-in p-4 rounded border-2">
+                            <!-- Rempli dynamiquement -->
+                        </div>
+
+                        <!-- Bouton Suivant -->
+                        <div id="quiz-next-area" class="hidden pt-2 flex justify-end">
+                            <button onclick="app.nextQuestion()" class="bg-bic hover:bg-blue-800 text-white font-bold px-6 py-3 rounded border-2 border-blue-900 transition flex items-center gap-2">
+                                <span>${qState.currentIndex + 1 < total ? 'Question suivante' : 'Rendre ma copie (Voir ma note)'}</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            handleAnswer(selectedIndex) {
+                const qState = this.state.quiz;
+                if (qState.answeredCurrent) return;
+                qState.answeredCurrent = true;
+
+                const currentQ = qState.questions[qState.currentIndex];
+                const isCorrect = selectedIndex === currentQ.answer;
+                if (isCorrect) qState.score++;
+
+                qState.userAnswers.push({
+                    question: currentQ,
+                    selectedIndex,
+                    isCorrect
+                });
+
+                // Mise à jour visuelle des boutons
+                currentQ.options.forEach((_, idx) => {
+                    const btn = document.getElementById(`opt-btn-${idx}`);
+                    btn.disabled = true;
+                    btn.classList.remove('hover:border-bic', 'hover:bg-blue-50/40');
+
+                    if (idx === currentQ.answer) {
+                        btn.className = 'w-full text-left p-3.5 rounded border-2 border-chalkboard bg-emerald-50 flex items-center gap-3.5';
+                        btn.querySelector('span').className = 'w-8 h-8 rounded bg-chalkboard text-white font-mono font-bold flex items-center justify-center shrink-0';
+                    } else if (idx === selectedIndex && !isCorrect) {
+                        btn.className = 'w-full text-left p-3.5 rounded border-2 border-correction bg-red-50 flex items-center gap-3.5';
+                        btn.querySelector('span').className = 'w-8 h-8 rounded bg-correction text-white font-mono font-bold flex items-center justify-center shrink-0';
+                    } else {
+                        btn.classList.add('opacity-55');
+                    }
+                });
+
+                // Affichage de la correction façon stylo vert / rouge
+                const fb = document.getElementById('quiz-feedback');
+                fb.classList.remove('hidden');
+                if (isCorrect) {
+                    fb.className = 'fade-in p-4 rounded border-2 border-chalkboard bg-emerald-50 text-slate-900 space-y-1';
+                    fb.innerHTML = `
+                        <p class="font-hand text-xl text-chalkboard font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-check"></i> Exact ! Bonne réponse.
+                        </p>
+                        <p class="text-sm text-slate-700 leading-relaxed">${currentQ.exp}</p>
+                    `;
+                } else {
+                    fb.className = 'fade-in p-4 rounded border-2 border-correction bg-red-50 text-slate-900 space-y-1';
+                    fb.innerHTML = `
+                        <p class="font-hand text-xl text-correction font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-xmark"></i> Faux ! À revoir.
+                        </p>
+                        <p class="text-sm text-slate-800 leading-relaxed"><strong class="text-correction">Correction :</strong> ${currentQ.exp}</p>
+                    `;
+                }
+
+                document.getElementById('quiz-next-area').classList.remove('hidden');
+            }
+
+            nextQuestion() {
+                const qState = this.state.quiz;
+                if (qState.currentIndex + 1 < qState.questions.length) {
+                    qState.currentIndex++;
+                    qState.answeredCurrent = false;
+                    this.renderQuiz();
+                } else {
+                    this.finishQuiz();
+                }
+            }
+
+            // =========================================================================
+            // 9. ÉCRAN DE RÉSULTATS & COPIE CORRIGÉE AU STYLO ROUGE
+            // =========================================================================
+            renderResults() {
+                const qState = this.state.quiz;
+                const total = qState.questions.length;
+                const noteOn20 = Math.round(((qState.score / total) * 20) * 2) / 2;
+
+                // Appréciation façon bulletin scolaire français
+                let appreciation = '';
+                if (noteOn20 >= 16) {
+                    appreciation = 'Très bon travail ! Les notions sont parfaitement acquises. Félicitations.';
+                } else if (noteOn20 >= 14) {
+                    appreciation = 'Bon devoir, ensemble sérieux et bien maîtrisé. Continue ainsi.';
+                } else if (noteOn20 >= 10) {
+                    appreciation = 'Ensemble correct mais encore un peu fragile. Relis bien tes fiches de cours.';
+                } else {
+                    appreciation = 'Devoir insuffisant. Il faut reprendre les leçons attentivement avant de recommencer.';
+                }
+
+                this.container.innerHTML = `
+                <div class="fade-in max-w-3xl mx-auto space-y-7">
+                    <!-- En-tête de copie notée au stylo rouge -->
+                    <div class="bg-white rounded-lg border-2 border-slate-300 p-6 sm:p-8 relative overflow-hidden">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b-2 border-slate-200 pb-6">
+                            <div class="space-y-1">
+                                <span class="text-xs font-mono uppercase text-slate-500">Copie corrigée • ${this.state.selectedClass.name}</span>
+                                <h1 class="font-hand text-3xl text-bic">${qState.title}</h1>
+                                <div class="flex items-center gap-4 text-sm text-slate-600 pt-1">
+                                    <span><strong>${qState.score}</strong> bonne${qState.score > 1 ? 's' : ''} réponse${qState.score > 1 ? 's' : ''} sur ${total}</span>
+                                    ${qState.timerEnabled ? `<span>• Temps : <strong>${this.formatTime(qState.secondsElapsed)}</strong></span>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Encadré de note rouge en haut à droite comme sur une vraie copie -->
+                            <div class="self-start sm:self-center border-4 border-correction rounded-lg px-5 py-2.5 text-center bg-red-50/40 transform -rotate-2">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-correction">Note</span>
+                                <span class="font-hand text-4xl sm:text-5xl font-bold text-correction">${noteOn20}</span>
+                                <span class="font-hand text-2xl text-correction">/20</span>
+                            </div>
+                        </div>
+
+                        <!-- Appréciation manuscrite au stylo rouge -->
+                        <div class="py-5 space-y-1.5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Observation du professeur :</p>
+                            <p class="font-hand text-2xl text-correction leading-snug">
+                                « ${appreciation} »
+                            </p>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center gap-3">
+                            <button onclick="app.retryCurrentQuiz()" class="bg-bic hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded border-2 border-blue-900 transition flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-right"></i> Refaire ce devoir
+                            </button>
+                            ${this.state.selectedSubjectId ? `
+                                <button onclick="app.navigate('subject')" class="bg-paper hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold px-5 py-2.5 rounded transition flex items-center gap-2">
+                                    <i class="fa-solid fa-book-open text-bic"></i> Revenir aux leçons
+                                </button>
+                            ` : `
+                                <button onclick="app.navigate('class_mode')" class="bg-paper hover:bg-slate-100 text-slate-800 border-2 border-slate-300 font-bold px-5 py-2.5 rounded transition">
+                                    Retour à la classe de ${this.state.selectedClass.name}
+                                </button>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Détail des réponses corrigées -->
+                    <div class="space-y-3">
+                        <h2 class="font-hand text-2xl text-slate-900 border-b-2 border-slate-300 pb-1">Détail de la correction</h2>
+                        <div class="space-y-3">
+                            ${qState.userAnswers.map((item, idx) => `
+                                <div class="bg-white p-4 sm:p-5 rounded-lg border-2 ${item.isCorrect ? 'border-emerald-300' : 'border-red-300'} space-y-2">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <p class="font-bold text-slate-900 text-sm sm:text-base">
+                                            <span class="font-mono text-slate-500 mr-1">${idx + 1}.</span> ${item.question.q}
+                                        </p>
+                                        <span class="shrink-0 font-hand text-lg font-bold px-2.5 py-0.5 rounded border ${item.isCorrect ? 'bg-emerald-50 text-chalkboard border-emerald-300' : 'bg-red-50 text-correction border-red-300'}">
+                                            ${item.isCorrect ? 'Juste ✓' : 'Faux ✗'}
+                                        </span>
+                                    </div>
+                                    <div class="text-xs sm:text-sm space-y-1 pt-1">
+                                        ${!item.isCorrect ? `<p class="text-correction"><i class="fa-solid fa-xmark mr-1"></i> Ta réponse : <strong>${item.question.options[item.selectedIndex]}</strong></p>` : ''}
+                                        <p class="text-chalkboard"><i class="fa-solid fa-check mr-1"></i> Bonne réponse : <strong>${item.question.options[item.question.answer]}</strong></p>
+                                        <p class="text-slate-700 bg-paper p-2.5 rounded border border-slate-200 mt-1.5">${item.question.exp}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            retryCurrentQuiz() {
+                const qState = this.state.quiz;
+                this.launchQuiz({
+                    title: qState.title,
+                    mode: qState.mode,
+                    questions: this.shuffleArray(qState.questions),
+                    timerEnabled: qState.timerEnabled
+                });
+            }
+        }
+
+        // Lancement de l'application au chargement de la page
+        let app;
+        window.addEventListener('DOMContentLoaded', () => {
+            app = new RevisToutApp();
+        });
+    </script>
+</body>
+</html>
