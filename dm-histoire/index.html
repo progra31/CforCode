@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clément BEYT 3ème Johnson DM d'histoire</title>
+    <!-- Chargement de Tailwind CSS pour une mise en page minimale et responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police classique et élégante pour la lecture -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Défilement fluide sur toute la page */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Masquer la barre de défilement horizontale du carrousel tout en gardant le défilement tactile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-stone-200 selection:text-stone-900 py-8 px-4 sm:py-12 sm:px-6">
+
+    <!-- Conteneur principal centré avec largeur maximale optimale pour la lecture -->
+    <main class="max-w-[750px] mx-auto bg-white border border-stone-200 rounded-xl shadow-sm p-6 sm:p-10 md:p-12">
+
+        <!-- En-tête du devoir -->
+        <header class="border-b border-stone-200 pb-6 mb-4">
+            <h1 class="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight font-['Inter']">
+                Clément BEYT 3ème Johnson DM d'histoire
+            </h1>
+            <p class="mt-2 text-lg sm:text-xl text-stone-600 font-['Lora'] italic">
+                François Verdier, figure de la Résistance en Occitanie
+            </p>
+        </header>
+
+        <!-- Barre de navigation discrète et collante pour se déplacer facilement -->
+        <nav aria-label="Navigation rapide" class="sticky top-2 z-20 bg-white/95 backdrop-blur-xs border border-stone-200 rounded-lg px-3 py-2 mb-8 shadow-2xs flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 font-['Inter'] text-xs sm:text-sm">
+            <a href="#galerie" class="px-2.5 py-1.5 rounded-md text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors">
+                Images
+            </a>
+            <a href="#biographie" class="px-2.5 py-1.5 rounded-md text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors">
+                1. Biographie
+            </a>
+            <a href="#resistance" class="px-2.5 py-1.5 rounded-md text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors">
+                2. Résistance
+            </a>
+            <a href="#arrestation" class="px-2.5 py-1.5 rounded-md text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors">
+                3. Arrestation
+            </a>
+            <a href="#hommages" class="px-2.5 py-1.5 rounded-md text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors">
+                4. Hommages
+            </a>
+            <button type="button" onclick="ouvrirSources()" class="px-2.5 py-1.5 rounded-md text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer">
+                Sources
+            </button>
+        </nav>
+
+        <!-- Corps du devoir structuré par sections -->
+        <article class="space-y-8 font-['Lora'] text-base sm:text-lg leading-relaxed text-stone-800">
+
+            <!-- Galerie d'images à défilement horizontal -->
+            <section id="galerie" class="scroll-mt-20 my-6">
+                <div class="relative group bg-stone-50 border border-stone-200 rounded-xl p-3 sm:p-4">
+                    <!-- Bouton Précédent -->
+                    <button 
+                        type="button" 
+                        onclick="deplacerCarrousel(-1)" 
+                        aria-label="Image précédente"
+                        class="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-stone-800 border border-stone-200 rounded-full p-2.5 shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-stone-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- Piste de défilement horizontal -->
+                    <div id="carrousel-piste" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar gap-4 py-2 px-6">
+                        <!-- Image 1 -->
+                        <figure class="snap-center shrink-0 w-full sm:w-[75%] flex flex-col items-center justify-center bg-white border border-stone-200 rounded-lg p-3">
+                            <img 
+                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMNLl1Pcdt4Fef9oyVF7kmZ6oveskJ5w7F-fPcjfnd5g&s=10" 
+                                alt="portrait de françois verdier" 
+                                onerror="this.onerror=null; this.src='https://placehold.co/320x240/f5f5f4/44403c?text=Fran%C3%A7ois+Verdier';"
+                                class="h-52 sm:h-60 w-auto rounded object-contain"
+                            >
+                            <figcaption class="mt-2.5 text-xs sm:text-sm text-stone-500 font-['Inter'] italic text-center">
+                                portrait de françois verdier
+                            </figcaption>
+                        </figure>
+
+                        <!-- Image 2 -->
+                        <figure class="snap-center shrink-0 w-full sm:w-[75%] flex flex-col items-center justify-center bg-white border border-stone-200 rounded-lg p-3">
+                            <img 
+                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb_Jjq6WnxMElj8DHcysRYfKSNO_Fd1MmiR5YJz_MBtA&s=10" 
+                                alt="françois verdier a coté d'une voiture de résistant" 
+                                onerror="this.onerror=null; this.src='https://placehold.co/320x240/f5f5f4/44403c?text=Document+1';"
+                                class="h-52 sm:h-60 w-auto rounded object-contain"
+                            >
+                            <figcaption class="mt-2.5 text-xs sm:text-sm text-stone-500 font-['Inter'] italic text-center">
+                                françois verdier a coté d'une voiture de résistant
+                            </figcaption>
+                        </figure>
+
+                        <!-- Image 3 -->
+                        <figure class="snap-center shrink-0 w-full sm:w-[75%] flex flex-col items-center justify-center bg-white border border-stone-200 rounded-lg p-3">
+                            <img 
+                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzFcqIP5UyWa9A9v48H8omWldYc7E4ezqmxSaMQoAurw&s=10" 
+                                alt="le mémorial de françois verdier à Toulouse, sur les allées Forain-François-Verdier" 
+                                onerror="this.onerror=null; this.src='https://placehold.co/320x240/f5f5f4/44403c?text=Document+2';"
+                                class="h-52 sm:h-60 w-auto rounded object-contain"
+                            >
+                            <figcaption class="mt-2.5 text-xs sm:text-sm text-stone-500 font-['Inter'] italic text-center">
+                                le mémorial de françois verdier à Toulouse, sur les allées Forain-François-Verdier
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <!-- Bouton Suivant -->
+                    <button 
+                        type="button" 
+                        onclick="deplacerCarrousel(1)" 
+                        aria-label="Image suivante"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-stone-800 border border-stone-200 rounded-full p-2.5 shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-stone-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+                <p class="mt-2 text-center text-xs text-stone-400 font-['Inter']">
+                    Faites défiler horizontalement ou utilisez les flèches pour voir les 3 images
+                </p>
+            </section>
+
+            <!-- Section 1 -->
+            <section id="biographie" class="scroll-mt-20">
+                <h2 class="text-lg sm:text-xl font-semibold text-stone-900 font-['Inter'] mb-3 pb-1 border-b border-stone-100">
+                    1. Biographie et engagements avant-guerre
+                </h2>
+                <p class="text-justify">
+                    François Verdier était une figure de la résistance en occitanie. Né le 17 septembre 1900 à Lézat-sur-Lèze (en Ariège), il travaillait dans la vente de matériel agricole à Toulouse. C'était un républicain convaincu, opposé au colonialisme, qui faisait partie de la Ligue des droits de l'homme et de la franc-maçonnerie. Soldat en 1939 au début de la guerre, il est démobilisé après la défaite de 1940.
+                </p>
+            </section>
+
+            <!-- Section 2 -->
+            <section id="resistance" class="scroll-mt-20">
+                <h2 class="text-lg sm:text-xl font-semibold text-stone-900 font-['Inter'] mb-3 pb-1 border-b border-stone-100">
+                    2. L'engagement dans la Résistance
+                </h2>
+                <p class="text-justify">
+                    Dès 1940, il refuse l'armistice et s'oppose au gouvernement de Vichy en distribuant des tracts secrets et en rejoignant le mouvement <em>Libération-Sud</em>. Il devient un personnage très important dans la Résistance du Sud-Ouest : en 1943, Jean Moulin le choisit pour devenir le chef des MUR (Mouvements Unis de la Résistance) pour la région R4 (la région autour de Toulouse, qui correspond à une grande partie de l'Occitanie). Sous son nom de code « Forain », il rassemble les différents groupes de résistants, organise le renseignement, les sabotages et la réception des armes parachutées par les Anglais pour les maquis des Pyrénées, tout en préparant la libération de Toulouse.
+                </p>
+            </section>
+
+            <!-- Section 3 -->
+            <section id="arrestation" class="scroll-mt-20">
+                <h2 class="text-lg sm:text-xl font-semibold text-stone-900 font-['Inter'] mb-3 pb-1 border-b border-stone-100">
+                    3. L'arrestation et l'exécution
+                </h2>
+                <p class="text-justify">
+                    Le 13 décembre 1943, la Gestapo l'arrête chez lui à Toulouse parce qu'un traître avait infiltré son réseau. Enfermé à la prison Saint-Michel à Toulouse, il est torturé par la Gestapo pour qu'il parle, mais il ne donne aucun nom. Le 27 janvier 1944, les Allemands l'emmènent dans la forêt de Bouconne (près de Toulouse) où ils l'exécutent, avant de partir se battre contre les Américains qui venaient de débarquer en Provence.
+                </p>
+            </section>
+
+            <!-- Section 4 -->
+            <section id="hommages" class="scroll-mt-20">
+                <h2 class="text-lg sm:text-xl font-semibold text-stone-900 font-['Inter'] mb-3 pb-1 border-b border-stone-100">
+                    4. Hommages et postérité
+                </h2>
+                <p class="text-justify">
+                    Après la guerre, en novembre 1944, le général de Gaulle lui a donné le titre de Compagnon de la Libération à titre posthume pour récompenser son courage. Aujourd'hui à Toulouse, une très grande avenue (les Allées François-Verdier) et une station de métro portent son nom, et un monument lui rend hommage dans la forêt de Bouconne.
+                </p>
+            </section>
+
+            <!-- Bouton Sources et panneau dépliable en bas de page -->
+            <footer id="bas-de-page" class="pt-6 border-t border-stone-200">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button 
+                        type="button" 
+                        id="btn-sources"
+                        onclick="basculerSources()" 
+                        aria-expanded="false"
+                        aria-controls="panneau-sources"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-stone-800 hover:bg-stone-900 text-white font-['Inter'] text-sm font-medium rounded-lg shadow-xs transition-colors cursor-pointer">
+                        <span>Sources</span>
+                        <svg id="icone-sources" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <a href="#" class="text-xs sm:text-sm font-['Inter'] text-stone-500 hover:text-stone-800 px-3 py-2 rounded-lg hover:bg-stone-100 transition-colors">
+                        ↑ Haut de page
+                    </a>
+                </div>
+
+                <!-- Panneau Sources (anciennement Bibliographie + liens des images) -->
+                <section id="panneau-sources" class="hidden mt-5 p-5 sm:p-6 bg-stone-50 border border-stone-200 rounded-xl">
+                    <h2 class="text-lg sm:text-xl font-semibold text-stone-900 font-['Inter'] mb-4">
+                        Sources
+                    </h2>
+                    <ul class="list-disc pl-5 space-y-2.5 text-sm sm:text-base text-stone-700">
+                        <li>
+                            <strong class="font-semibold text-stone-900">Livre :</strong> Elérika Leroy, <em>François Verdier, l'honnête homme, le résistant, l'unificateur</em>, Éditions Privat, 2014.
+                        </li>
+                        <li>
+                            <strong class="font-semibold text-stone-900">Encyclopédie :</strong> Article sur François Verdier dans le <em>Dictionnaire historique de la Résistance</em>, 2006.
+                        </li>
+                        <li>
+                            <strong class="font-semibold text-stone-900">Sites internet :</strong>
+                            <ul class="list-[circle] pl-5 mt-1 space-y-1">
+                                <li>Site du Musée de l'Ordre de la Libération (ordredelaliberation.fr) : fiche sur François Verdier.</li>
+                                <li>Site du Musée départemental de la Résistance et de la Déportation de la Haute-Garonne (Toulouse).</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong class="font-semibold text-stone-900">Sources des images :</strong>
+                            <ul class="list-[circle] pl-5 mt-1 space-y-1.5 break-all text-xs sm:text-sm">
+                                <li>
+                                    Image 1 (Portrait) : 
+                                    <a href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMNLl1Pcdt4Fef9oyVF7kmZ6oveskJ5w7F-fPcjfnd5g&s=10" target="_blank" rel="noopener noreferrer" class="text-stone-600 underline hover:text-stone-900">
+                                        https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMNLl1Pcdt4Fef9oyVF7kmZ6oveskJ5w7F-fPcjfnd5g&amp;s=10
+                                    </a>
+                                </li>
+                                <li>
+                                    Image 2 : 
+                                    <a href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb_Jjq6WnxMElj8DHcysRYfKSNO_Fd1MmiR5YJz_MBtA&s=10" target="_blank" rel="noopener noreferrer" class="text-stone-600 underline hover:text-stone-900">
+                                        https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb_Jjq6WnxMElj8DHcysRYfKSNO_Fd1MmiR5YJz_MBtA&amp;s=10
+                                    </a>
+                                </li>
+                                <li>
+                                    Image 3 : 
+                                    <a href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzFcqIP5UyWa9A9v48H8omWldYc7E4ezqmxSaMQoAurw&s=10" target="_blank" rel="noopener noreferrer" class="text-stone-600 underline hover:text-stone-900">
+                                        https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzFcqIP5UyWa9A9v48H8omWldYc7E4ezqmxSaMQoAurw&amp;s=10
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </section>
+            </footer>
+
+        </article>
+
+    </main>
+
+    <!-- Scripts pour le carrousel horizontal et le panneau Sources -->
+    <script>
+        /**
+         * Fait défiler horizontalement la galerie d'images
+         * @param {number} direction -1 pour gauche, 1 pour droite
+         */
+        function deplacerCarrousel(direction) {
+            try {
+                const piste = document.getElementById('carrousel-piste');
+                if (!piste) return;
+                const largeurDeplacement = piste.clientWidth * 0.75;
+                piste.scrollBy({
+                    left: direction * largeurDeplacement,
+                    behavior: 'smooth'
+                });
+            } catch (erreur) {
+                console.error('Erreur lors du défilement du carrousel :', erreur);
+            }
+        }
+
+        /**
+         * Ouvre ou ferme le panneau des sources en bas de page
+         */
+        function basculerSources() {
+            try {
+                const panneau = document.getElementById('panneau-sources');
+                const bouton = document.getElementById('btn-sources');
+                const icone = document.getElementById('icone-sources');
+                if (!panneau || !bouton || !icone) return;
+
+                const estCache = panneau.classList.contains('hidden');
+                if (estCache) {
+                    panneau.classList.remove('hidden');
+                    bouton.setAttribute('aria-expanded', 'true');
+                    icone.classList.add('rotate-180');
+                    panneau.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    panneau.classList.add('hidden');
+                    bouton.setAttribute('aria-expanded', 'false');
+                    icone.classList.remove('rotate-180');
+                }
+            } catch (erreur) {
+                console.error('Erreur lors de l’ouverture des sources :', erreur);
+            }
+        }
+
+        /**
+         * Ouvre le panneau des sources et descend jusqu'en bas depuis la barre de navigation
+         */
+        function ouvrirSources() {
+            try {
+                const panneau = document.getElementById('panneau-sources');
+                const bouton = document.getElementById('btn-sources');
+                const icone = document.getElementById('icone-sources');
+                if (panneau && panneau.classList.contains('hidden')) {
+                    panneau.classList.remove('hidden');
+                    if (bouton) bouton.setAttribute('aria-expanded', 'true');
+                    if (icone) icone.classList.add('rotate-180');
+                }
+                const bas = document.getElementById('bas-de-page');
+                if (bas) bas.scrollIntoView({ behavior: 'smooth' });
+            } catch (erreur) {
+                console.error('Erreur lors de la navigation vers les sources :', erreur);
+            }
+        }
+    </script>
+
+</body>
+</html>
